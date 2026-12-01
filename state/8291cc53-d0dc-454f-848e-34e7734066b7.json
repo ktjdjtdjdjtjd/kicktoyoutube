@@ -4,7 +4,8 @@
   "title": "よっさん競馬新サーバーから",
   "start_time": "2026-11-29 07:40:14",
   "duration_s": 18988.0,
-  "status": "dispatched",
+  "status": "skipped-subonly",
   "retries": 4,
-  "dispatched_at": "2026-12-01T11:48:24.085511+00:00"
+  "dispatched_at": "2026-12-01T11:48:24.085511+00:00",
+  "marked_at": "2026-12-01T11:49:39.537024+00:00"
 }
