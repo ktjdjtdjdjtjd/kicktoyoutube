@@ -4,7 +4,8 @@
   "title": "【IQ62の挑戦】ジグソーパズル1000ピースクリアするまで終われません！",
   "start_time": "2026-11-28 04:00:08",
   "duration_s": 8137.0,
-  "status": "dispatched",
+  "status": "skipped-subonly",
   "retries": 0,
-  "dispatched_at": "2026-12-02T10:07:57.681376+00:00"
+  "dispatched_at": "2026-12-02T10:07:57.681376+00:00",
+  "marked_at": "2026-12-02T10:09:00.887535+00:00"
 }
