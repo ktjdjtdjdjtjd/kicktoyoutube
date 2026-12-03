@@ -4,7 +4,8 @@
   "title": "キッカーズ純愛組のかつきです",
   "start_time": "2026-12-02 12:17:58",
   "duration_s": 8912.0,
-  "status": "dispatched",
+  "status": "skipped-subonly",
   "retries": 0,
-  "dispatched_at": "2026-12-03T12:35:31.192321+00:00"
+  "dispatched_at": "2026-12-03T12:35:31.192321+00:00",
+  "marked_at": "2026-12-03T12:36:31.794338+00:00"
 }
