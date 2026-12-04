@@ -4,7 +4,8 @@
   "title": "【ジャパンカップ編】去年の負けを取り返す！",
   "start_time": "2026-11-29 06:00:43",
   "duration_s": 16877.0,
-  "status": "dispatched",
+  "status": "skipped-subonly",
   "retries": 0,
-  "dispatched_at": "2026-12-04T08:10:14.795143+00:00"
+  "dispatched_at": "2026-12-04T08:10:14.795143+00:00",
+  "marked_at": "2026-12-04T08:11:16.990390+00:00"
 }
