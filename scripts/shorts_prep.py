@@ -57,7 +57,11 @@ def resolve_source(platform, video):
             sys.exit(f"error: kick URL不明: {video}")
         from plan import resolve_meta
         meta = resolve_meta(m.group(1), m.group(2))
-        return meta.get("source") or video, meta.get("title", "")
+        if not meta.get("source"):
+            # m3u8 が引けないときに VOD URL を yt-dlp へ渡しても、kick 抽出器は
+            # 廃止済み API(405)で全クリップ失敗する。原因を隠さず先に止める。
+            sys.exit(f"error: kick source(m3u8)を解決できない: {video}")
+        return meta["source"], meta.get("title", "")
     m = TWITCH_URL_RE.search(video)
     vid = m.group(1) if m else video
     return f"https://www.twitch.tv/videos/{vid}", ""
