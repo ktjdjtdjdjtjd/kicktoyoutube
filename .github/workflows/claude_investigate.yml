@@ -89,7 +89,11 @@ jobs:
       - name: Show which tool calls were denied
         if: steps.dedup.outputs.skip != 'true'
         # 拒否されたツール名だけを出す (入力値は秘密を含みうるので出さない)
-        run: jq -r '.[]? | select(.type=="result") | .permission_denials[]?.tool_name' "$RUNNER_TEMP/claude-execution-output.json" 2>/dev/null | sort | uniq -c || true
+        # 結果には件数しか無いので、拒否された tool_result を元の tool_use の名前に引き当てる
+        run: |
+          jq -r '([.[]? | select(.type=="assistant") | .message.content[]? | select(.type=="tool_use") | {(.id): .name}] | add // {}) as $n
+            | .[]? | select(.type=="user") | .message.content[]? | select(.type=="tool_result" and .is_error==true)
+            | select((.content|tostring)|test("permission|not allowed|denied";"i")) | ($n[.tool_use_id] // "unknown")'             "$RUNNER_TEMP/claude-execution-output.json" 2>/dev/null | sort | uniq -c || true
       - name: Collect the patch and report
         if: steps.dedup.outputs.skip != 'true'
         run: |
