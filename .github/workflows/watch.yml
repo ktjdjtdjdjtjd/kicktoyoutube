@@ -3,8 +3,10 @@ on:
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
-  # cronはGitHub側で大きく間引かれる(実測1〜12時間)ため、state更新(=処理完了や投入)を
-  # 引き金に自走させる。dispatchするものが無ければ何もコミットせず連鎖は止まる
+  # cronはGitHub側で大きく間引かれる(実測 中央値7.3h/2026-11)。github.token のコミットは
+  # push トリガーを起こさないので、下のジョブが5分おきに巡回し、終わり際に自分を
+  # workflow_dispatch で起こし直して常駐する(公開リポジトリの標準ランナーなので $0)。
+  # cron は連鎖が切れたときの再始動役。push は人が state/config を直したときの即時反映用
   push:
     paths:
       - "state/**"
@@ -21,7 +23,7 @@ concurrency:
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
@@ -30,10 +32,28 @@ jobs:
       - name: Install deps
         run: pip install --quiet curl_cffi==0.14.0
       - name: Watch channels
+        timeout-minutes: 340
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd $GITHUB_WORKSPACE
           # cron起動はチェックアウトが古いことがある(並走レースで同一VOD二重投入の原因)
-          git fetch origin main && git checkout -B main origin/main
-          PYTHONPATH=scripts python scripts/watch.py
+          # 配信終了→投入の遅れを5分以内にする。1回の失敗(Kick 429等)で常駐を止めない
+          end=$((SECONDS + 330*60))
+          while :; do
+            # 古い state で判定すると二重投入になるので、最新化できない回は飛ばす
+            if git fetch origin main && git checkout -f -B main origin/main; then
+              PYTHONPATH=scripts python scripts/watch.py || echo "::warning::watch.py failed; retry in 5 min"
+            else
+              echo "::warning::git fetch failed; skip this round"
+            fi
+            [ $SECONDS -lt $end ] || break
+            sleep 300
+          done
+      # 同じ concurrency group の待機は最新1件だけ残るので、cron と重なっても常駐は1本。
+      # 巡回が最後まで成功したときだけ起こし直す。失敗・キャンセル時は止まり、cron が再始動役
+      # (always() にすると即失敗するたびに数秒周期で再起動し、手動キャンセルでも止まらない)
+      - name: Keep polling (re-dispatch self)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run watch.yml --ref main -R "$GITHUB_REPOSITORY"

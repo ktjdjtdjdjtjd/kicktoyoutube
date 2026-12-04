@@ -708,6 +708,22 @@ def test_resolve_meta_web_source():
     check("meta: source空ならweb recording_urlを開始時刻で引く", src == "https://x/v7.m3u8", str(src))
 
 
+def test_watch_cas():
+    """常駐watch: 判定後に他runが state を done にしたら dispatch を諦める (二重公開防止)。"""
+    import tempfile
+    import watch
+    with tempfile.TemporaryDirectory() as d:
+        p = Path(d) / "u.json"
+        p.write_text(json.dumps({"status": "dispatched"}), encoding="utf-8")
+        before = json.dumps({"status": "dispatched"}, sort_keys=True)
+        same = watch.states_unchanged({p: before})
+        p.write_text(json.dumps({"status": "done"}), encoding="utf-8")
+        changed = watch.states_unchanged({p: before})
+        new_vod = watch.states_unchanged({Path(d) / "none.json": None})
+    check("watch: 他runの更新を検知して dispatch を諦める", same and not changed and new_vod,
+          str((same, changed, new_vod)))
+
+
 def test_output_fps():
     """コメントのカクつき対策: output_fps 指定で overlay の前に fps が挿さる。
     (overlay は出力フレームごとに x を計算するので、ソース30fpsのままだと
@@ -759,6 +775,7 @@ def main():
     test_chapters_logic()
     test_resolve_meta_dispatch()
     test_resolve_meta_web_source()
+    test_watch_cas()
     test_watch_stale_logic()
     test_mark_done_import()
     test_burn_request()

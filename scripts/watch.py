@@ -41,13 +41,13 @@ def repo_has_active_process_runs():
         return None
     try:
         req = urllib.request.Request(
-            f"https://api.github.com/repos/{repo}/actions/runs?per_page=30",
+            f"https://api.github.com/repos/{repo}/actions/workflows/process.yml/runs?per_page=30",
             headers={"Authorization": f"Bearer {tok}",
                      "Accept": "application/vnd.github+json",
                      "User-Agent": "kick-archive-watch"})
         d = json.loads(urllib.request.urlopen(req, timeout=20).read())
         for r in d.get("workflow_runs", []):
-            if r.get("name") == "process" and r.get("status") in ("queued", "in_progress"):
+            if r.get("status") in ("queued", "in_progress", "waiting", "pending", "requested"):
                 return True
         return False
     except Exception as e:
@@ -63,6 +63,28 @@ def dispatched_is_stale(ts, now, active_runs):
     if active_runs is False and age > timedelta(hours=QUICK_STALE_HOURS):
         return True
     return age > timedelta(hours=STALE_HOURS)
+
+
+def sync_main():
+    """origin/main に強制同期 (途中で落ちた回の state 残骸も捨てる)。"""
+    ok = subprocess.run(["git", "fetch", "-q", "origin", "main"]).returncode == 0
+    ok = ok and subprocess.run(["git", "checkout", "-q", "-f", "-B", "main", "origin/main"]).returncode == 0
+    return ok and subprocess.run(["git", "clean", "-fdq", "--", str(STATE_DIR)]).returncode == 0
+
+
+def states_unchanged(expect):
+    """判定に使った state が origin 側で書き換わっていないか (compare-and-set)。"""
+    for p, before in expect.items():
+        try:
+            now_ = json.dumps(json.loads(Path(p).read_text(encoding="utf-8")), sort_keys=True)
+        except FileNotFoundError:
+            now_ = None
+        except Exception:
+            return False
+        if now_ != before:
+            print(f"state changed concurrently: {p} — drop this dispatch", file=sys.stderr)
+            return False
+    return True
 
 
 def load_states():
@@ -203,7 +225,13 @@ def main():
 
     active = repo_has_active_process_runs()
     print(f"active process runs: {active}", file=sys.stderr)
-    picks, exhausted = pick_dispatches(videos, load_states(), cfg, now,
+    # active=False を見た後に state を最新化する。逆順だと、その間に終わった process の
+    # done を見落として dispatched(2h超) を再投入し、YouTube へ二重公開しうる
+    if not a.dry_run and not sync_main():
+        sys.exit("error: could not refresh state — skip this cycle")
+    states = load_states()
+    snapshot = {uuid: json.dumps(st, sort_keys=True) for uuid, st in states.items()}
+    picks, exhausted = pick_dispatches(videos, states, cfg, now,
                                        active_runs=active)
 
     # 累計上限に達した案件を needs-review 化して自動投入を停止 (人の判断待ち)
@@ -262,7 +290,9 @@ def main():
         paths.append(p)
 
     # 先にstateをコミット (push失敗時はdispatchしない = 二重処理より未処理を選ぶ)
-    if not commit_state(paths, f"state: dispatch {len(picks)} vod(s)"):
+    expect = {STATE_DIR / f"{c['uuid']}.json": snapshot.get(c["uuid"]) for c in picks}
+    if not commit_state(paths, f"state: dispatch {len(picks)} vod(s)",
+                        unchanged=lambda: states_unchanged(expect)):
         sys.exit("error: could not push state — skip dispatch, retry next cycle")
 
     for c in picks:
