@@ -1,0 +1,53 @@
+name: claude_health
+# 1日1回の健康診断。失敗扱いにならない異常 (誤スキップの急増・止まった投入・常駐watchの停止)
+# を機械的に拾い、異常があった日だけ Claude Code に原因を調べさせる。
+on:
+  schedule:
+    - cron: "0 0 * * *"  # 09:00 JST ごろ (cronは間引かれるので時刻は目安)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: claude-health
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      anomalies: ${{ steps.health.outputs.anomalies }}
+      findings: ${{ steps.health.outputs.findings }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - name: Health check
+        id: health
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/health.py --out health.md
+          d="EOF_$(openssl rand -hex 16)"  # 所見に区切り文字が紛れても出力を書き換えられないように
+          { echo "findings<<$d"; cat health.md; echo "$d"; } >> "$GITHUB_OUTPUT"
+
+  investigate:
+    needs: check
+    if: needs.check.outputs.anomalies == 'true'
+    uses: ./.github/workflows/claude_investigate.yml
+    with:
+      context: |
+        日次の健康診断 (scripts/health.py) で次の異常が見つかりました。
+        ${{ needs.check.outputs.findings }}
+        それぞれ原因を調べてください。平常の範囲で問題ないものは、そう判断した根拠を書いてください。
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

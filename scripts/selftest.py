@@ -724,6 +724,28 @@ def test_watch_cas():
           str((same, changed, new_vod)))
 
 
+def test_health():
+    """健康診断: 失敗扱いにならない誤スキップの急増と、止まった常駐watchを拾う。"""
+    import health
+    from datetime import datetime, timezone
+    now = datetime(2026, 12, 4, 8, 30, tzinfo=timezone.utc)
+    skip = lambda u: {"slug": "s", "uuid": u, "status": "skipped-subonly",
+                      "marked_at": "2026-12-04T08:11:00+00:00"}
+    old_skip = {"slug": "s", "uuid": "x", "status": "skipped-subonly",
+                "marked_at": "2026-08-11T00:00:00+00:00"}
+    surge = health.check_states([skip("a"), skip("b")], now)
+    calm = health.check_states([skip("a"), old_skip], now)
+    dead = health.check_runs([{"workflowName": "watch", "status": "completed",
+                               "createdAt": "2026-12-04T01:00:00Z"}], now)
+    alive = health.check_runs([{"workflowName": "watch", "status": "in_progress",
+                                "createdAt": "2026-12-04T05:00:00Z"}], now)
+    hung = health.check_runs([{"workflowName": "watch", "status": "in_progress", "databaseId": 1,
+                               "createdAt": "2026-12-04T01:00:00Z"}], now)
+    check("health: 誤スキップ急増・常駐停止・ハングを拾い、平常時は黙る",
+          len(surge) == 1 and not calm and len(dead) == 1 and not alive and len(hung) == 2,
+          str((surge, calm, dead, alive, hung)))
+
+
 def test_output_fps():
     """コメントのカクつき対策: output_fps 指定で overlay の前に fps が挿さる。
     (overlay は出力フレームごとに x を計算するので、ソース30fpsのままだと
@@ -776,6 +798,7 @@ def main():
     test_resolve_meta_dispatch()
     test_resolve_meta_web_source()
     test_watch_cas()
+    test_health()
     test_watch_stale_logic()
     test_mark_done_import()
     test_burn_request()
