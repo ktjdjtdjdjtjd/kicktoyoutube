@@ -61,7 +61,7 @@ jobs:
           allowed_bots: "github-actions,github-actions[bot]"
           claude_args: >-
             --max-turns 40
-            --allowedTools "Read,Grep,Glob,Edit(scripts/**),Write(scripts/**),Write(claude_report.md),Bash(gh run view:*),Bash(gh run list:*)"
+            --allowedTools "Read,Grep,Glob,Edit(scripts/**),Write(scripts/**),Edit(./claude_report.md),Write(./claude_report.md),Bash(gh run view:*),Bash(gh run list:*)"
             --disallowedTools "Read(//proc/**),Read(//home/runner/work/_temp/**),Read(.git/**),Edit(.git/**),Write(.git/**),WebFetch,WebSearch,Task"
           prompt: |
             このリポジトリは Kick/Twitch の配信アーカイブを GitHub Actions で処理し、
@@ -86,6 +86,10 @@ jobs:
             3. 加えた修正 (無ければ「修正なし」と理由)
             4. 人が判断・作業すること (台帳の戻し、設定変更、再実行など)
             5. 確かめていないこと
+      - name: Show which tool calls were denied
+        if: steps.dedup.outputs.skip != 'true'
+        # 拒否されたツール名だけを出す (入力値は秘密を含みうるので出さない)
+        run: jq -r '.[]? | select(.type=="result") | .permission_denials[]?.tool_name' "$RUNNER_TEMP/claude-execution-output.json" 2>/dev/null | sort | uniq -c || true
       - name: Collect the patch and report
         if: steps.dedup.outputs.skip != 'true'
         run: |
