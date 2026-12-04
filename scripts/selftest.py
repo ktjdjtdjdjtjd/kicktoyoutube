@@ -686,6 +686,28 @@ def test_resolve_meta_dispatch():
     check("meta: platformで振り分ける", called == ["twitch", "kick", "kick"], str(called))
 
 
+def test_resolve_meta_web_source():
+    """2026-12 Kick変更: v2一覧の source が空 → web.kick.com の recording_url を使う
+    (空のまま返すと shorts_prep が全クリップ405で落ち、process が skipped-subonly に誤記録した)。"""
+    import plan
+    import kick_api
+    names = ("get_channel_videos", "get_channel_videos_web", "get_video_meta_web")
+    orig = {n: getattr(kick_api, n) for n in names}
+    kick_api.get_channel_videos = lambda slug: [{"video": {"uuid": "v4"}, "source": "",
+        "session_title": "t", "duration": 1000, "start_time": "2026-12-01 09:00:16",
+        "channel_id": 1, "is_live": False}]
+    kick_api.get_channel_videos_web = lambda cid: [
+        {"id": "other", "start_time": "2026-11-01T09:00:16Z"},
+        {"id": "v7", "start_time": "2026-12-01T09:00:16Z"}]
+    kick_api.get_video_meta_web = lambda cid, u: {"recording_url": f"https://x/{u}.m3u8"}
+    try:
+        src = plan.resolve_meta("s", "v4")["source"]
+    finally:
+        for n, f in orig.items():
+            setattr(kick_api, n, f)
+    check("meta: source空ならweb recording_urlを開始時刻で引く", src == "https://x/v7.m3u8", str(src))
+
+
 def test_output_fps():
     """コメントのカクつき対策: output_fps 指定で overlay の前に fps が挿さる。
     (overlay は出力フレームごとに x を計算するので、ソース30fpsのままだと
@@ -736,6 +758,7 @@ def main():
     test_thumbnail()
     test_chapters_logic()
     test_resolve_meta_dispatch()
+    test_resolve_meta_web_source()
     test_watch_stale_logic()
     test_mark_done_import()
     test_burn_request()

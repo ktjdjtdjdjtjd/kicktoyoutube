@@ -81,6 +81,19 @@ def resolve_meta(slug, uuid):
             "is_live": bool(entry.get("is_live")),
             "source": entry.get("source"),
         })
+    if not meta.get("source"):
+        # 2026-12〜 v2一覧の source が空・旧 /api/v1/video も廃止(405)。
+        # web.kick.com の詳細 recording_url (m3u8) を使う。v4 uuid なら開始時刻で v7 id を引く。
+        if web is None and meta.get("channel_id"):
+            es = chat_fetch.parse_dt(meta["start_time"])
+            for w in kick_api.get_channel_videos_web(meta["channel_id"]):
+                try:
+                    if abs((chat_fetch.parse_dt(w["start_time"]) - es).total_seconds()) < 120:
+                        web = kick_api.get_video_meta_web(meta["channel_id"], w["id"])
+                        break
+                except Exception:
+                    continue
+        meta["source"] = (web or {}).get("recording_url") or None
     return meta
 
 

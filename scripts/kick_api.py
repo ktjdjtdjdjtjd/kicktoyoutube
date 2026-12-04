@@ -67,8 +67,15 @@ def find_vod(slug, uuid):
     return None
 
 
+def get_channel_videos_web(channel_id):
+    """web.kick.com のVOD一覧 (idは新v7 uuid)。2026-12 以降 v2一覧の source が空になったため、
+    v7 id を引いて get_video_meta_web の recording_url (m3u8) を取るのに使う。"""
+    d = get_json(f"{WEB_BASE}/api/v1/channels/{channel_id}/videos")
+    return (d or {}).get("data") or [] if isinstance(d, dict) else []
+
+
 def get_video_meta_web(channel_id, uuid):
-    """web.kick.com フォールバック (duration秒・start_time・title・is_live)。"""
+    """web.kick.com (duration秒・start_time・title・is_live・recording_url)。uuidは新v7のみ。"""
     d = get_json(f"{WEB_BASE}/api/v1/channels/{channel_id}/videos/{uuid}")
     if isinstance(d, dict) and "data" in d:
         return d["data"]
