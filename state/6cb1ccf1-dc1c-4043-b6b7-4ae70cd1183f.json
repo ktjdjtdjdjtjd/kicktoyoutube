@@ -4,7 +4,10 @@
   "title": "【IQ62の挑戦】ジグソーパズル1000ピースクリアするまで終われません！",
   "start_time": "2026-11-28 06:43:23",
   "duration_s": 20723.0,
-  "status": "dispatched",
+  "status": "needs-review",
   "retries": 4,
-  "dispatched_at": "2026-12-05T15:04:38.085066+00:00"
+  "dispatched_at": "2026-12-05T15:04:38.085066+00:00",
+  "failure_class": "process-failed",
+  "last_failed_at": "2026-12-05T17:41:12.194204+00:00",
+  "review_reason": "自動再試行5回失敗のため自動投入を停止。再開する場合は retries を0に戻し status を削除する"
 }
