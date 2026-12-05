@@ -130,7 +130,10 @@ def main():
         except Exception as e:
             # Do not print command lines, source CDN query strings or auth data.
             failed.append(cid)
-            print(f'board: {cid[:12]} failed ({type(e).__name__})')
+            # ValueError/RuntimeError raised in this file carry fixed, secret-free
+            # messages (e.g. 'duration validation failed'); show only those.
+            reason = f': {e}' if isinstance(e, (ValueError, RuntimeError)) else ''
+            print(f'board: {cid[:12]} failed ({type(e).__name__}{reason})')
     if failed:
         raise SystemExit(f'board: {len(failed)} failed; rerun safely, existing clips will be skipped')
 
