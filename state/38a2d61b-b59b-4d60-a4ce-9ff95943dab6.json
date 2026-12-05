@@ -4,7 +4,10 @@
   "title": "キッカーズ純愛組のかつきです",
   "start_time": "2026-12-03 14:20:07",
   "duration_s": 39052.0,
-  "status": "dispatched",
+  "status": "needs-review",
   "retries": 4,
-  "dispatched_at": "2026-12-05T12:33:10.927277+00:00"
+  "dispatched_at": "2026-12-05T12:33:10.927277+00:00",
+  "failure_class": "process-failed",
+  "last_failed_at": "2026-12-05T15:04:38.085066+00:00",
+  "review_reason": "自動再試行5回失敗のため自動投入を停止。再開する場合は retries を0に戻し status を削除する"
 }
