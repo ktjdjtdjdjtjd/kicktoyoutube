@@ -4,7 +4,10 @@
   "title": "高級焼肉屋で1人打ち上げ会！",
   "start_time": "2026-12-03 13:00:09",
   "duration_s": 93784.0,
-  "status": "dispatched",
+  "status": "needs-review",
   "retries": 4,
-  "dispatched_at": "2026-12-06T10:18:09.936521+00:00"
+  "dispatched_at": "2026-12-06T10:18:09.936521+00:00",
+  "failure_class": "process-failed",
+  "last_failed_at": "2026-12-06T18:25:11.483183+00:00",
+  "review_reason": "自動再試行5回失敗のため自動投入を停止。再開する場合は retries を0に戻し status を削除する"
 }
