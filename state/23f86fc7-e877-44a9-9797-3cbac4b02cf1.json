@@ -4,7 +4,10 @@
   "title": "43km無事完走しました。至高のラーメンを食べる！",
   "start_time": "2026-12-06 01:00:53",
   "duration_s": 61443.0,
-  "status": "dispatched",
+  "status": "needs-review",
   "retries": 4,
-  "dispatched_at": "2026-12-07T11:59:00.008172+00:00"
+  "dispatched_at": "2026-12-07T11:59:00.008172+00:00",
+  "failure_class": "process-failed",
+  "last_failed_at": "2026-12-07T14:20:29.555996+00:00",
+  "review_reason": "自動再試行5回失敗のため自動投入を停止。再開する場合は retries を0に戻し status を削除する"
 }
