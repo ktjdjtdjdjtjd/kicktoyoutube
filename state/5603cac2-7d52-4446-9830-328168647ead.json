@@ -4,7 +4,10 @@
   "title": "シンジ　トロサウナコラボ",
   "start_time": "2026-12-08 13:18:00",
   "duration_s": 21080.0,
-  "status": "dispatched",
+  "status": "needs-review",
   "retries": 4,
-  "dispatched_at": "2026-12-09T06:23:12.966764+00:00"
+  "dispatched_at": "2026-12-09T06:23:12.966764+00:00",
+  "failure_class": "process-failed",
+  "last_failed_at": "2026-12-09T08:24:22.812177+00:00",
+  "review_reason": "自動再試行5回失敗のため自動投入を停止。再開する場合は retries を0に戻し status を削除する"
 }
