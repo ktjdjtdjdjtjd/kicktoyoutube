@@ -4,7 +4,9 @@
   "title": "東京着いたのに雨",
   "start_time": "2026-12-13 15:19:04",
   "duration_s": 6547.0,
-  "status": "dispatched",
+  "status": "done",
   "retries": 0,
-  "dispatched_at": "2026-12-13T17:29:52.662315+00:00"
+  "dispatched_at": "2026-12-13T17:29:52.662315+00:00",
+  "updated_at": "2026-12-13T19:47:39.038632+00:00",
+  "yt_url": "https://www.youtube.com/watch?v=esSYPV2ZiZw"
 }
