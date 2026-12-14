@@ -8,5 +8,6 @@
   "retries": 0,
   "dispatched_at": "2026-12-13T06:26:00.392659+00:00",
   "updated_at": "2026-12-13T07:17:28.032240+00:00",
-  "yt_url": "https://www.youtube.com/watch?v=Db8FGA7AiJI"
+  "yt_url": "https://www.youtube.com/watch?v=Db8FGA7AiJI",
+  "chapters_attempts": 1
 }
