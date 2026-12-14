@@ -4,7 +4,25 @@
   "title": "緊急　全てが決まる日　キッカーズ会議",
   "start_time": "2026-12-14 02:37:06",
   "duration_s": 41535.0,
-  "status": "dispatched",
+  "status": "done",
   "retries": 0,
-  "dispatched_at": "2026-12-14T14:32:51.831179+00:00"
+  "dispatched_at": "2026-12-14T14:32:51.831179+00:00",
+  "updated_at": "2026-12-14T20:27:30.118166+00:00",
+  "yt_url": "https://www.youtube.com/watch?v=vNw2wyMKYBI",
+  "parts": [
+    {
+      "id": "vNw2wyMKYBI",
+      "url": "https://www.youtube.com/watch?v=vNw2wyMKYBI",
+      "title": "【かつき】緊急　全てが決まる日　キッカーズ会議【2026/12/14】（1/2）",
+      "start_s": 0.0,
+      "duration_s": 20771.477
+    },
+    {
+      "id": "O8WE-Nxy6FU",
+      "url": "https://www.youtube.com/watch?v=O8WE-Nxy6FU",
+      "title": "【かつき】緊急　全てが決まる日　キッカーズ会議【2026/12/14】（2/2）",
+      "start_s": 20771.477,
+      "duration_s": 20764.061
+    }
+  ]
 }
