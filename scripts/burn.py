@@ -181,12 +181,32 @@ def burn_segment(vod, chat_jsonl, seg_start, seg_end, out, preset, crf,
         chunks[-2] = (chunks[-2][0], chunks[-1][1])
         chunks.pop()
 
+    # ffmpegが常駐させる量は「入力ストリップ本数 × チャンク秒数」にほぼ比例する。
+    # 全14レーンがGIF入りだと56本になり、600秒チャンクでRunnerが落ちた
+    # (shutdown signal / exit 143)。成功実績は36本×600秒までなので、それを超えるなら
+    # 本数が予算内に収まるまでチャンクを半分に割る。
+    budget = float(dm.get("max_input_seconds", 36 * 600))
+    min_chunk = 150.0
+
     parts = []
-    for ci, (cs, ce) in enumerate(chunks):
-        cdir = f"{strips_dir}_c{ci}"
+    pending = list(reversed(chunks))
+    ci = -1
+    while pending:
+        cs, ce = pending.pop()
+        cdir = f"{strips_dir}_c{max(ci + 1, 0)}"
         manifest = strip_render.build_for_segment(
             chat_jsonl, cs, ce, font_path, emote_dir, cdir,
             scale=scale, cfg=cfg, emoji_font_path=emoji_font_path)
+        n_inputs = sum(len(s["files"]) for s in manifest["strips"])
+        if n_inputs * (ce - cs) > budget and (ce - cs) / 2 >= min_chunk:
+            import shutil as _sh
+            _sh.rmtree(cdir, ignore_errors=True)
+            mid = cs + (ce - cs) / 2
+            print(f"chunk {cs:.0f}-{ce:.0f}: {n_inputs} inputs は多すぎるため分割", file=sys.stderr)
+            pending.append((mid, ce))
+            pending.append((cs, mid))
+            continue
+        ci += 1
         part = f"chunk_{ci:03d}.mp4"
         _encode_chunk(vod, cs, ce - cs, manifest, cdir, vw, preset, crf, part,
                       out_fps=out_fps)
