@@ -4,7 +4,25 @@
   "title": "最後の晩餐！明日は、健康診断日。",
   "start_time": "2026-12-15 06:00:15",
   "duration_s": 42067.0,
-  "status": "dispatched",
+  "status": "done",
   "retries": 0,
-  "dispatched_at": "2026-12-15T18:03:55.592431+00:00"
+  "dispatched_at": "2026-12-15T18:03:55.592431+00:00",
+  "updated_at": "2026-12-15T23:19:07.443403+00:00",
+  "yt_url": "https://www.youtube.com/watch?v=vDaTwIedAIM",
+  "parts": [
+    {
+      "id": "vDaTwIedAIM",
+      "url": "https://www.youtube.com/watch?v=vDaTwIedAIM",
+      "title": "【ジンギスカン】最後の晩餐！明日は、健康診断日。【Kick配信 2026/12/15】（1/2）",
+      "start_s": 0.0,
+      "duration_s": 21037.382
+    },
+    {
+      "id": "BbgkaO0FmVw",
+      "url": "https://www.youtube.com/watch?v=BbgkaO0FmVw",
+      "title": "【ジンギスカン】最後の晩餐！明日は、健康診断日。【Kick配信 2026/12/15】（2/2）",
+      "start_s": 21037.382,
+      "duration_s": 21029.274
+    }
+  ]
 }
