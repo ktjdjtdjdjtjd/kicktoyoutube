@@ -4,7 +4,9 @@
   "title": "どうも",
   "start_time": "2026-12-19 12:38:24",
   "duration_s": 28952.0,
-  "status": "dispatched",
+  "status": "done",
   "retries": 0,
-  "dispatched_at": "2026-12-19T21:04:18.337881+00:00"
+  "dispatched_at": "2026-12-19T21:04:18.337881+00:00",
+  "updated_at": "2026-12-20T00:56:36.695238+00:00",
+  "yt_url": "https://www.youtube.com/watch?v=lgxso3PKphM"
 }
