@@ -4,7 +4,9 @@
   "title": "競馬で大勝ちしたので、1人祝賀会！",
   "start_time": "2026-12-20 06:03:09",
   "duration_s": 27369.0,
-  "status": "dispatched",
+  "status": "done",
   "retries": 0,
-  "dispatched_at": "2026-12-20T14:01:23.582232+00:00"
+  "dispatched_at": "2026-12-20T14:01:23.582232+00:00",
+  "updated_at": "2026-12-20T17:20:49.496939+00:00",
+  "yt_url": "https://www.youtube.com/watch?v=KYEsXpfe6yY"
 }
