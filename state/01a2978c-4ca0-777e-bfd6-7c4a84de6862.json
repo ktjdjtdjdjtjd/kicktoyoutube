@@ -4,7 +4,9 @@
   "title": "スピードに会いに行こうとしたら東京来るの延期だって",
   "start_time": "2026-12-21 07:41:24",
   "duration_s": 11702.0,
-  "status": "dispatched",
+  "status": "done",
   "retries": 2,
-  "dispatched_at": "2026-12-21T15:21:43.916550+00:00"
+  "dispatched_at": "2026-12-21T15:21:43.916550+00:00",
+  "updated_at": "2026-12-21T17:38:29.730656+00:00",
+  "yt_url": "https://www.youtube.com/watch?v=uJ-IwPtro88"
 }
