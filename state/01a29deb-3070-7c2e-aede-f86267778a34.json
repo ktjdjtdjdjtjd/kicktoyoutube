@@ -4,7 +4,25 @@
   "title": "やるぞ！",
   "start_time": "2026-12-22 13:22:46",
   "duration_s": 41804.0,
-  "status": "dispatched",
+  "status": "done",
   "retries": 0,
-  "dispatched_at": "2026-12-23T01:23:51.259182+00:00"
+  "dispatched_at": "2026-12-23T01:23:51.259182+00:00",
+  "updated_at": "2026-12-23T06:46:44.597885+00:00",
+  "yt_url": "https://www.youtube.com/watch?v=2M11nyEqhHk",
+  "parts": [
+    {
+      "id": "2M11nyEqhHk",
+      "url": "https://www.youtube.com/watch?v=2M11nyEqhHk",
+      "title": "【かつき】やるぞ！【2026/12/22】（1/2）",
+      "start_s": 0.0,
+      "duration_s": 20904.811
+    },
+    {
+      "id": "yPLZdqqO_Hc",
+      "url": "https://www.youtube.com/watch?v=yPLZdqqO_Hc",
+      "title": "【かつき】やるぞ！【2026/12/22】（2/2）",
+      "start_s": 20904.811,
+      "duration_s": 20900.477
+    }
+  ]
 }
