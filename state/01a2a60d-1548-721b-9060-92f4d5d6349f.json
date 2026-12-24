@@ -4,7 +4,9 @@
   "title": "クリスマスダイエットウォーキング このままだと死ぬ",
   "start_time": "2026-12-24 03:16:45",
   "duration_s": 29017.0,
-  "status": "dispatched",
+  "status": "done",
   "retries": 0,
-  "dispatched_at": "2026-12-24T11:41:48.971823+00:00"
+  "dispatched_at": "2026-12-24T11:41:48.971823+00:00",
+  "updated_at": "2026-12-24T16:08:10.545826+00:00",
+  "yt_url": "https://www.youtube.com/watch?v=aARrrY_8XbU"
 }
