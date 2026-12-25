@@ -135,7 +135,7 @@ def main():
 
     meta["segments"] = plan_segments(meta["duration_s"],
                                      cfg.get("segment_seconds", 5400))
-    meta["height"] = int(req.get("height") or 720)
+    meta["height"] = 1080  # TEST ONLY: 1080p検証用、マージしない
     meta["n_messages"] = len(msgs)
     (outdir / "meta.json").write_text(
         json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
