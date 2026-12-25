@@ -4,10 +4,5 @@
   "title": "もう今年も終わるね",
   "start_time": "2026-12-18 13:16:09",
   "duration_s": 20385.0,
-  "status": "needs-review",
-  "retries": 4,
-  "dispatched_at": "2026-12-19T03:35:48.567465+00:00",
-  "failure_class": "process-failed",
-  "last_failed_at": "2026-12-19T05:38:17.526661+00:00",
-  "review_reason": "自動再試行5回失敗のため自動投入を停止。再開する場合は retries を0に戻し status を削除する"
+  "retries": 0
 }
