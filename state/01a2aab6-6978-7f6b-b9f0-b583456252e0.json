@@ -4,7 +4,9 @@
   "title": "クリスマスですね",
   "start_time": "2026-12-25 01:00:11",
   "duration_s": 15068.0,
-  "status": "dispatched",
+  "status": "done",
   "retries": 0,
-  "dispatched_at": "2026-12-25T05:31:54.176411+00:00"
+  "dispatched_at": "2026-12-25T05:31:54.176411+00:00",
+  "updated_at": "2026-12-25T07:40:43.020968+00:00",
+  "yt_url": "https://www.youtube.com/watch?v=EwcM6ayjZ10"
 }
