@@ -176,8 +176,11 @@ def burn_segment(vod, chat_jsonl, seg_start, seg_end, out, preset, crf,
     while t < seg_end:
         chunks.append((t, min(t + chunk_seconds, seg_end)))
         t += chunk_seconds
-    # 端数チャンクが5分未満なら前と併合
-    if len(chunks) >= 2 and (chunks[-1][1] - chunks[-1][0]) < 300:
+    # 端数チャンクが短ければ前と併合 (しきい値はチャンク長の1/3、最大5分)。
+    # 固定300秒だとchunk_secondsを小さくした時に最終チャンクが倍近くまで伸び、
+    # ストリップ幅∝チャンク長のメモリ上限を超えてしまう。
+    merge_below = min(300.0, chunk_seconds / 3)
+    if len(chunks) >= 2 and (chunks[-1][1] - chunks[-1][0]) < merge_below:
         chunks[-2] = (chunks[-2][0], chunks[-1][1])
         chunks.pop()
 
