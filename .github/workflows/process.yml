@@ -38,7 +38,8 @@ env:
 jobs:
   plan:
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ inputs.trial_mode && 180 || 120 }}
+    # 16時間級の配信はチャット取得に2時間近くかかる (実測116分)。120分だと届かずに落ちる
+    timeout-minutes: 240
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       title: ${{ steps.plan.outputs.title }}
@@ -108,18 +109,9 @@ jobs:
       - name: Install ffmpeg (ubuntu-24.04ランナーは未搭載)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Fetch fonts (pinned, verified)
-        run: |
-          mkdir -p fonts
-          curl -fsSL -o fonts/BIZUDPGothic-Regular.ttf "$FONT_URL"
-          got=$(git hash-object fonts/BIZUDPGothic-Regular.ttf)
-          if [ "$got" != "$FONT_BLOB_SHA" ]; then
-            echo "font hash mismatch: $got"; exit 1
-          fi
-          curl -fsSL -o fonts/NotoColorEmoji.ttf "$EMOJI_FONT_URL"
-          got=$(git hash-object fonts/NotoColorEmoji.ttf)
-          if [ "$got" != "$EMOJI_FONT_BLOB_SHA" ]; then
-            echo "emoji font hash mismatch: $got"; exit 1
-          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/fetch_fonts.sh
       - name: Free disk space (8時間級VODのDL+エンコードに備える)(1080p対応で拡大)
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
@@ -230,18 +222,9 @@ jobs:
       - name: Install ffmpeg (ubuntu-24.04ランナーは未搭載)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Fetch fonts for thumbnail (pinned, verified)
-        run: |
-          mkdir -p fonts
-          curl -fsSL -o fonts/BIZUDPGothic-Regular.ttf "$FONT_URL"
-          got=$(git hash-object fonts/BIZUDPGothic-Regular.ttf)
-          if [ "$got" != "$FONT_BLOB_SHA" ]; then
-            echo "font hash mismatch: $got"; exit 1
-          fi
-          curl -fsSL -o fonts/NotoColorEmoji.ttf "$EMOJI_FONT_URL"
-          got=$(git hash-object fonts/NotoColorEmoji.ttf)
-          if [ "$got" != "$EMOJI_FONT_BLOB_SHA" ]; then
-            echo "emoji font hash mismatch: $got"; exit 1
-          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/fetch_fonts.sh
       - name: Free disk space (セグメント合計+結合後で2倍の容量が要る)(1080p対応で拡大)
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup \
