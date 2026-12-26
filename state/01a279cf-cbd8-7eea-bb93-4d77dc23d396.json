@@ -4,7 +4,9 @@
   "title": "お疲れ様でした！",
   "start_time": "2026-12-15 13:06:31",
   "duration_s": 4438.0,
-  "status": "dispatched",
+  "status": "done",
   "retries": 1,
-  "dispatched_at": "2026-12-26T14:36:19.867704+00:00"
+  "dispatched_at": "2026-12-26T14:36:19.867704+00:00",
+  "updated_at": "2026-12-26T16:24:10.410224+00:00",
+  "yt_url": "https://www.youtube.com/watch?v=tlpc75sccg8"
 }
