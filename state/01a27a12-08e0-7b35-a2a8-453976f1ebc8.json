@@ -4,7 +4,9 @@
   "title": "格付け終わり",
   "start_time": "2026-12-15 14:18:52",
   "duration_s": 10900.0,
-  "status": "dispatched",
+  "status": "done",
   "retries": 1,
-  "dispatched_at": "2026-12-26T14:36:19.867704+00:00"
+  "dispatched_at": "2026-12-26T14:36:19.867704+00:00",
+  "updated_at": "2026-12-26T16:52:42.272894+00:00",
+  "yt_url": "https://www.youtube.com/watch?v=TOuopj3XSoM"
 }
