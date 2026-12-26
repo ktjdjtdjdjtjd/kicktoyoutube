@@ -38,7 +38,7 @@
     "gif_phases": 4,
     "gif_phase_fps": 5,
     "output_fps": 60,
-    "chunk_seconds": 600
+    "chunk_seconds": 180
   },
   "chapters": {
     "enabled": true,
