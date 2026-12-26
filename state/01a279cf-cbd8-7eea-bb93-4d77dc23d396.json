@@ -4,5 +4,7 @@
   "title": "お疲れ様でした！",
   "start_time": "2026-12-15 13:06:31",
   "duration_s": 4438.0,
-  "retries": 0
+  "status": "dispatched",
+  "retries": 1,
+  "dispatched_at": "2026-12-26T14:36:19.867704+00:00"
 }
