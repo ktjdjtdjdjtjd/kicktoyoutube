@@ -4,5 +4,7 @@
   "title": "東京に着いた。明日は、健康診断日！",
   "start_time": "2026-12-14 09:43:06",
   "duration_s": 49670.0,
-  "retries": 0
+  "status": "dispatched",
+  "retries": 1,
+  "dispatched_at": "2026-12-26T10:39:09.219004+00:00"
 }
