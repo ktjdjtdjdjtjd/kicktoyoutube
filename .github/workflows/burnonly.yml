@@ -79,18 +79,9 @@ jobs:
       - name: Install ffmpeg (ubuntu-24.04ランナーは未搭載)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Fetch fonts (pinned, verified)
-        run: |
-          mkdir -p fonts
-          curl -fsSL -o fonts/BIZUDPGothic-Regular.ttf "$FONT_URL"
-          got=$(git hash-object fonts/BIZUDPGothic-Regular.ttf)
-          if [ "$got" != "$FONT_BLOB_SHA" ]; then
-            echo "font hash mismatch: $got"; exit 1
-          fi
-          curl -fsSL -o fonts/NotoColorEmoji.ttf "$EMOJI_FONT_URL"
-          got=$(git hash-object fonts/NotoColorEmoji.ttf)
-          if [ "$got" != "$EMOJI_FONT_BLOB_SHA" ]; then
-            echo "emoji font hash mismatch: $got"; exit 1
-          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/fetch_fonts.sh
       - name: Free disk space
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL 2>/dev/null || true
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
