@@ -4,7 +4,25 @@
   "title": "ちょっと髪切ってイメチェンした",
   "start_time": "2026-12-25 03:16:07",
   "duration_s": 58742.0,
-  "status": "dispatched",
+  "status": "done",
   "retries": 2,
-  "dispatched_at": "2026-12-26T22:43:53.702762+00:00"
+  "dispatched_at": "2026-12-26T22:43:53.702762+00:00",
+  "updated_at": "2026-12-27T06:59:25.703927+00:00",
+  "yt_url": "https://www.youtube.com/watch?v=5kbckoaDreA",
+  "parts": [
+    {
+      "id": "5kbckoaDreA",
+      "url": "https://www.youtube.com/watch?v=5kbckoaDreA",
+      "title": "【かつき】ちょっと髪切ってイメチェンした【2026/12/25】（1/2）",
+      "start_s": 0.0,
+      "duration_s": 29373.533
+    },
+    {
+      "id": "D5iDD8CRfPo",
+      "url": "https://www.youtube.com/watch?v=D5iDD8CRfPo",
+      "title": "【かつき】ちょっと髪切ってイメチェンした【2026/12/25】（2/2）",
+      "start_s": 29373.533,
+      "duration_s": 29373.196
+    }
+  ]
 }
