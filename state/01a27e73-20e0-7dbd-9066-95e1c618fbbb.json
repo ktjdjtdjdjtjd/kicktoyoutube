@@ -9,5 +9,10 @@
   "dispatched_at": "2026-12-27T05:19:09.514194+00:00",
   "updated_at": "2026-12-27T10:21:59.485788+00:00",
   "yt_url": "https://www.youtube.com/watch?v=MvInVkPBGfY",
-  "chapters_attempts": 1
+  "chapters_attempts": 1,
+  "chapters": {
+    "result": "done",
+    "at": "2026-12-27T20:59:25.164783+00:00",
+    "n": 38
+  }
 }
