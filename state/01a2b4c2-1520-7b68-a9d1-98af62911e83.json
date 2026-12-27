@@ -4,7 +4,9 @@
   "title": "暗黒3連単倶楽部 有馬記念へ",
   "start_time": "2026-12-26 23:49:08",
   "duration_s": 23058.0,
-  "status": "dispatched",
+  "status": "done",
   "retries": 0,
-  "dispatched_at": "2026-12-27T07:00:13.750888+00:00"
+  "dispatched_at": "2026-12-27T07:00:13.750888+00:00",
+  "updated_at": "2026-12-27T10:00:29.452906+00:00",
+  "yt_url": "https://www.youtube.com/watch?v=RTYvM75sM-s"
 }
