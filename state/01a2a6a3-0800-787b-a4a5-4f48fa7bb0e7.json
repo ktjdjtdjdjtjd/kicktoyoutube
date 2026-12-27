@@ -4,7 +4,9 @@
   "title": "鼻血で緊急搬送されました。。最悪なクリスマスイブです！",
   "start_time": "2026-12-24 06:00:32",
   "duration_s": 34778.0,
-  "status": "dispatched",
+  "status": "done",
   "retries": 1,
-  "dispatched_at": "2026-12-27T10:03:29.194134+00:00"
+  "dispatched_at": "2026-12-27T10:03:29.194134+00:00",
+  "updated_at": "2026-12-27T14:11:03.873801+00:00",
+  "yt_url": "https://www.youtube.com/watch?v=uYGeo1EuL-0"
 }
