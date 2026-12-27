@@ -4,7 +4,9 @@
   "title": "12月25日...今年も1人クリスマスです！",
   "start_time": "2026-12-25 07:00:52",
   "duration_s": 34793.0,
-  "status": "dispatched",
+  "status": "done",
   "retries": 0,
-  "dispatched_at": "2026-12-27T10:23:45.067192+00:00"
+  "dispatched_at": "2026-12-27T10:23:45.067192+00:00",
+  "updated_at": "2026-12-27T14:37:41.829377+00:00",
+  "yt_url": "https://www.youtube.com/watch?v=yul2oHs4y2E"
 }
