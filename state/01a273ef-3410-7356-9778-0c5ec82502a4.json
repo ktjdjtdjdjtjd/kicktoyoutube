@@ -4,7 +4,25 @@
   "title": "東京に着いた。明日は、健康診断日！",
   "start_time": "2026-12-14 09:43:06",
   "duration_s": 49670.0,
-  "status": "dispatched",
+  "status": "done",
   "retries": 2,
-  "dispatched_at": "2026-12-27T01:05:15.852611+00:00"
+  "dispatched_at": "2026-12-27T01:05:15.852611+00:00",
+  "updated_at": "2026-12-27T07:21:39.215889+00:00",
+  "yt_url": "https://www.youtube.com/watch?v=QIaewCHJky8",
+  "parts": [
+    {
+      "id": "QIaewCHJky8",
+      "url": "https://www.youtube.com/watch?v=QIaewCHJky8",
+      "title": "【ジンギスカン】東京に着いた。明日は、健康診断日！【Kick配信 2026/12/14】（1/2）",
+      "start_s": 0.0,
+      "duration_s": 24838.012
+    },
+    {
+      "id": "PiyidmjZv6s",
+      "url": "https://www.youtube.com/watch?v=PiyidmjZv6s",
+      "title": "【ジンギスカン】東京に着いた。明日は、健康診断日！【Kick配信 2026/12/14】（2/2）",
+      "start_s": 24838.012,
+      "duration_s": 24831.795
+    }
+  ]
 }
