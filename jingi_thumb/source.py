@@ -56,7 +56,7 @@ class SegSrc(Src):
     lock=threading.Lock()
     """Kickから消えた配信。GitHubに90日残る、投稿の時に焼いた動画(コメント入り)から取る。seg_000.mp4 から順につながっている"""
     def __init__(s,d,chat=()):
-        s.d=Path(d); F=sorted(s.d.glob('**/seg_*.mp4')); s.t=[0]; s.chat=sorted(chat); s.f=F; s.u=None; s.B={}
+        s.d=Path(d); F=sorted(s.d.glob('**/seg_*.mp4'),key=lambda f:f.name); s.t=[0]; s.chat=sorted(chat); s.f=F; s.u=None; s.B={}
         if not F or [int(f.stem.split('_')[1]) for f in F]!=list(range(len(F))): raise RuntimeError('残っている動画が揃っていない')
         for f in F: s.t.append(s.t[-1]+float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(f)],capture_output=True,text=True,check=True).stdout))
     def at(s,t): k=max(i for i,a in enumerate(s.t[:-1]) if a<=max(0,t)); return s.f[k],max(0,t)-s.t[k]
