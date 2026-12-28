@@ -1,5 +1,5 @@
 {
- "mode": "check",
+ "mode": "swap",
  "anytime": false,
  "targets": [
   {
