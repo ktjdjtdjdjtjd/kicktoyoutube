@@ -8,6 +8,7 @@ on:
       uuid: {required: true, description: ジンギスカンの配信の uuid}
       chat_run: {default: "", description: "投稿の処理の run id (コメントを使い回す。空なら取り直す)"}
       parts: {default: "1", description: 投稿の本数}
+      made_run: {default: "", description: "real で前に作った run id (作らずに、その結果で確かめだけやり直す)"}
       cap_each: {default: "8", description: "real の時の1枚あたりの上限 (円)"}
 
 permissions:
@@ -26,6 +27,7 @@ jobs:
           echo "m=$m" >> "$GITHUB_OUTPUT"
   make:
     needs: cases
+    if: inputs.made_run == ''
     runs-on: ubuntu-latest
     name: make-${{ matrix.c.id }}
     timeout-minutes: 90
@@ -51,6 +53,7 @@ jobs:
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     name: post-${{ matrix.c.id }}
+    permissions: {contents: write, actions: read}
     timeout-minutes: 30
     strategy: {fail-fast: false, matrix: {c: "${{ fromJson(needs.cases.outputs.m) }}"}}
     steps:
@@ -59,7 +62,11 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
         with: {python-version: "3.12"}
       - run: pip install --quiet google-auth==2.53.0 google-auth-httplib2==0.3.1 google-api-python-client==2.194.0
-      - uses: ./.github/actions/jingi_thumb_take
+      - if: inputs.made_run != ''
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with: {name: jingi-thumb-real, path: jt, run-id: "${{ inputs.made_run }}", github-token: "${{ github.token }}"}
+      - if: inputs.made_run == ''
+        uses: ./.github/actions/jingi_thumb_take
         continue-on-error: true
         timeout-minutes: 10
         with: {switch: "${{ matrix.c.sw || 'on' }}", artifact: "jingi-thumb-${{ matrix.c.id }}", job: "make-${{ matrix.c.id }}"}
@@ -67,6 +74,10 @@ jobs:
       - run: python jingi_thumb/test_post.py --uuid "${{ inputs.uuid }}" --parts "${{ inputs.parts }}" --expect "${{ inputs.mode == 'real' && 'new' || 'red' }}"
       - name: 記録の形
         run: mkdir w; python jingi_thumb/record.py --meta out/meta.json --jt jt --red thumb.jpg --work w --run test; cat w/README.md; ls -R w
+      - if: inputs.mode == 'real'
+        name: 出来た画像を試し用のブランチに置く
+        env: {JT_BRANCH: jingi-thumbs-test}
+        run: bash jingi_thumb/record.sh
       - if: inputs.mode == 'real'
         name: 本数が合わない時と、YouTubeが新しい画像を断った時
         run: |
