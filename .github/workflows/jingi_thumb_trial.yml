@@ -85,7 +85,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install --quiet curl_cffi==0.14.0 pillow==12.2.0 numpy==2.2.6
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: for k in 1 2 3; do sudo timeout 150 apt-get update -qq && sudo timeout 240 apt-get install -y -qq ffmpeg && break; sleep 10; done; ffmpeg -version | head -1   # 取り寄せが固まったらやり直す
       - run: bash trials/jingi_thumb/fonts.sh jtfonts
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
         with:

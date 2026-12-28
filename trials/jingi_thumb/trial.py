@@ -19,11 +19,12 @@ def sec(t):
 def one(d,k,used,src,mo,out,col):
     S=d['slots'][k]; ps=d['peaks'][k]; meta=d['meta']; mmdd=meta['date'][5:].replace('-','/'); W=lambda n,x:(out/n).write_text(json.dumps(x,ensure_ascii=False,indent=1),encoding='utf-8')
     if not ps: return dict(mode='今のサムネに戻す',why='場面の候補がない')
-    q=scene.build(meta,S,ps,d['chat'],d['tr'],used); (out/'2_場面を選ぶ文.txt').write_text(q,encoding='utf-8'); add=''; log=[]
-    dead=set()
+    q=scene.build(meta,S,ps,d['chat'],d['tr'],used); (out/'2_場面を選ぶ文.txt').write_text(q,encoding='utf-8'); log=[]
+    dead=set(); ban=''
     for _ in range(2):                                          # 使えるコマが無ければ、場面から選び直す(言葉も変わる)
+        q=scene.build(meta,S,ps,d['chat'],d['tr'],used,dead); add=''      # 使えなかった候補は資料から外す
         for n in range(3):
-            s=text(mo,[{"text":q+add}],scene.SCHEMA,f'場面 {n+1}回目'); e=scene.check(s,ps,S,used,q)
+            s=text(mo,[{"text":q+ban+add}],scene.SCHEMA,f'場面 {n+1}回目'); e=scene.check(s,ps,S,used,q)
             if s.get('peak') in dead: e.append('使えない候補を選んだ')
             if not e: break
             log.append(e); add='\n\n前の答えの直す所: '+'、'.join(e)
@@ -51,7 +52,7 @@ def one(d,k,used,src,mo,out,col):
             if z is None and L(Image.new('L',(1280,720),255))[0] is None: log.append(info); continue
             got=(t,im,g,L,z,info,bool(bx)); break
         if got: break
-        dead.add(s['peak']); add=f"\n\n候補{s['peak']}は使えるコマが無かった。ほかの候補から選ぶ。"
+        dead.add(s['peak']); log.append(dict(候補=s['peak'],使えるコマなし=r['why'])); ban=f"\n\n候補{'、'.join(map(str,sorted(dead)))}は使えるコマが無かったので外した。残りの候補から選ぶ。"
         if len(dead)>=len(ps): break
     if not got: return dict(mode='今のサムネに戻す',why='使えるコマがない',log=log)
     t,im,g,L,z,info,hasin=got; im.save(out/'6_元のコマ.png'); m=None; ck=[]
