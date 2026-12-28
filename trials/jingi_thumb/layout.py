@@ -14,9 +14,9 @@ def fill(p,m,n=12):
 def seen(o,k,tx,ty,*hide):
     """箱oのうち、画面の中にあって、字や札に隠れない割合"""
     b=(o[0]*k+tx,o[1]*k+ty,o[2]*k+tx,o[3]*k+ty); ar=max(1,(b[2]-b[0])*(b[3]-b[1])); return max(0,(inter(b,(0,0,W,H))-sum(inter(b,h) for h in hide))/ar)
-def compose(photo,mask,face,mouth,big,plate_parts,date,i=1,n=1,inset=None,inset_src=None,note_t='',col=0,bgplate=None,obj=None,crop=.16):
+def compose(photo,mask,face,mouth,big,plate_parts,date,i=1,n=1,inset=None,inset_src=None,note_t='',col=0,bgplate=None,obj=None,crop=.16,others=()):
     """photo/mask=1280x720, face=(x0,y0,x1,y1) と mouth=口の下端(y) は画素。mask=None なら切り抜かず、元の写真のまま組む(ふだんはこちら)。
-    obj=言葉の物の箱(画素)。できるだけ字に隠れない置き方を選ぶ。crop=頭の上を切ってよい割合"""
+    obj=言葉の物の箱(画素)。できるだけ字に隠れない置き方を選ぶ。crop=頭の上を切ってよい割合。others=ほかの人の顔の箱。画面の外か字の下に出せない置き方は使わない"""
     g=bigline(big); f=lambda h:sum(F(SANS,h*.70).getlength(s) for s,_ in plate_parts)+h*.74+12; h=PH
     while f(h)>W-60 and h>PMIN: h-=2
     ytext=g['top']-14; yplate=g['top']-GAP-10-h-8
@@ -35,10 +35,11 @@ def compose(photo,mask,face,mouth,big,plate_parts,date,i=1,n=1,inset=None,inset_
                 if a[0]<-5 or a[2]>W-5: continue
                 sc=-abs(fh*k-430)*1.1 - inter(a,(0,0,200,232 if n>1 else 125))/60 - max(0,fb-ytext)*.8 - abs((a[0]+a[2])/2-(400 if inset or a[0]<640 else 640))*.25 - abs(k-1)*60 - max(0,-22*k-ft)*1.2 - max(0,720-720*k-ty)*1.2
                 if obj: sc-=(1-seen(obj,k,tx,ty,(0,g['top'],g['right'],H)))*260
-                if best is None or sc>best[0]:
-                    mz=(a[0]+fw*k*.2,ft,a[2]-fw*k*.2,mb)              # 札が口にかからない置き場所があるか
-                    if any(inter(pb(x),mz)==0 for x in xs): best=(sc,k,tx,ty,a,mb)
-    if best is None: return None,'顔を文字の上に置けない'
+                if best is not None and sc<=best[0]: continue
+                if any(seen(b,k,tx,ty,(0,g['top'],g['right'],H))>.12 for b in others): continue
+                mz=(a[0]+fw*k*.2,ft,a[2]-fw*k*.2,mb)              # 札が口にかからない置き場所があるか
+                if any(inter(pb(x),mz)==0 for x in xs): best=(sc,k,tx,ty,a,mb)
+    if best is None: return None,'顔を文字の上に置けないか、ほかの人の顔が残る'
     _,k,tx,ty,a,mb=best
     if k>=1:
         q=(bgplate or photo).resize((round(W*k),round(H*k)),Image.LANCZOS); o=Image.new('RGB',(q.width,q.height+EXT)); o.paste(q,(0,0)); o.paste(q.crop((0,q.height-EXT,q.width,q.height)).transpose(Image.FLIP_TOP_BOTTOM),(0,q.height))

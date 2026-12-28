@@ -59,17 +59,20 @@ def one(d,k,used,src,mo,out,col):
         r=text(mo,[{"text":frames.PICK.format(words=pl+' '+big,want=s['want_in_frame'],must=must or 'なし')},frames.jpg(sh)],frames.PICK_S,'コマ選び'); W(f"5_コマ_候補{s['peak']}.json",dict(r,times=[x[0] for x in F]))
         ins=None; tried=False
         for f in [x for x in r['picks'][:4] if 1<=x<=len(F)]:
-            t,im=F[f-1]; c=[(frames.crispness(x,(200,40,1080,560)),y,x) for y,x in [(t,im)]+near(src,t,(-.4,-.2,.2,.4))]; m=max(c,key=lambda v:v[0])
-            if m[0]>c[0][0]*1.15: t,im=m[1],m[2]                  # すぐ前後に、はっきりくっきりしたコマがあれば替える
-            g=text(mo,[{"text":frames.DET.format(must=must or 'なし')},frames.jpg(im)],frames.DET_S,'顔の位置'); log.append(dict(コマ=t,**g))
+            t,im=F[f-1]; det=lambda im:text(mo,[{"text":frames.DET.format(must=must or 'なし')},frames.jpg(im)],frames.DET_S,'顔の位置'); g=det(im); log.append(dict(コマ=t,**g))
+            if len(g['face'])!=4: continue
+            c0=frames.crispness(im,frames.px(g['face']))
+            if c0<.32:                                            # 顔が少しぶれていたら、すぐ前後の、顔がもっとくっきりしたコマに替える
+                c=[(frames.crispness(x,frames.px(g['face'])),y,x) for y,x in near(src,t,(-.6,-.4,-.2,.2,.4,.6))]; m=max(c,key=lambda v:v[0]) if c else (0,)
+                if m[0]>c0*1.2: t,im=m[1],m[2]; g=det(im); log.append(dict(コマ=t,くっきり=[c0,m[0]],**g))
             if not g['ok'] or len(g['face'])!=4: continue
             face=frames.px(g['face']); mouth=g['mouth_bottom']*.72
             if not(face[3]-face[1]>60 and face[0]<face[2] and face[1]<mouth<=face[3]+20): log.append('顔の位置がおかしい'); continue
             obj=frames.px(g['object_box']) if must and g['object_ok'] and len(g['object_box'])==4 else None
-            L=lambda x:layout.compose(im,None,face,mouth,[(y['t'],y['c'],.8 if y.get('small') else 1) for y in w['big']],[(y['t'],y['c']) for y in w['plate']],mmdd,S['i'],S['n'],x and x[3],x and x[2],(s['note'] or must)[:scene.MAXNOTE] if x else '',col=col,obj=obj)
+            L=lambda x:layout.compose(im,None,face,mouth,[(y['t'],y['c'],.8 if y.get('small') else 1) for y in w['big']],[(y['t'],y['c']) for y in w['plate']],mmdd,S['i'],S['n'],x and x[3],x and x[2],(s['note'] or must)[:scene.MAXNOTE] if x else '',col=col,obj=obj,others=[frames.px(b) for b in g['others'] if len(b)==4])
             z,info=L(None)
             if z is None: log.append(info); continue
-            if must and not(obj and info['物が見える割合']>=.6):   # 物が写っていないか、字に隠れる → 小窓で見せる
+            if must and not(obj and info['物が見える割合']>=.35):   # 物が写っていないか、字にほとんど隠れる → 小窓で見せる
                 if not tried: ins=inset(mo,src,F,r['show']+([f] if obj else []),must,mmdd); tried=True
                 if ins is None: log.append(f'「{must}」がはっきり写ったコマが無い'); break
                 z,info=L(ins)
