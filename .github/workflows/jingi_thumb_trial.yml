@@ -1,128 +1,71 @@
-name: jingi_thumb_trial
-# 新しいサムネの確かめ (手動でだけ動く)。本番と同じ部品を使い、YouTubeには送らない。
-# fail: わざと失敗させて、今の赤いサムネに戻るかを見る (料金なし) / real: 1本分を本当に作る (1枚 約3円)
+name: jingi_thumb_old
+run-name: "過去の配信のサムネ ${{ inputs.items }}"
+# Kickから消えた過去のジンギスカンの配信のサムネを、GitHubに90日残る投稿済みの動画 (seg-*) から作る。手動でだけ動く。
+# YouTubeには触らない。出来た画像は jingi-thumbs-test ブランチの old/<uuid>/ に置き、人が見てから jingi_thumb_swap で付ける (1枚 約5円)
 on:
   workflow_dispatch:
     inputs:
-      mode: {type: choice, options: [fail, real], default: fail, description: 確かめる物}
-      uuid: {required: true, description: ジンギスカンの配信の uuid}
-      chat_run: {default: "", description: "投稿の処理の run id (コメントを使い回す。空なら取り直す)"}
-      parts: {default: "1", description: 投稿の本数}
-      made_run: {default: "", description: "real で前に作った run id (作らずに、その結果で確かめだけやり直す)"}
-      cap_each: {default: "8", description: "real の時の1枚あたりの上限 (円)"}
+      items: {required: true, description: "配信の uuid:投稿の処理の run id を空白で区切って並べる"}
+      cap_each: {default: "8", description: "1枚あたりの料金の上限 (円)"}
 
 permissions:
   contents: read
   actions: read
 
 jobs:
-  cases:
+  list:
     runs-on: ubuntu-latest
     outputs: {m: "${{ steps.m.outputs.m }}"}
     steps:
       - id: m
+        env: {ITEMS: "${{ inputs.items }}"}
         run: |
-          if [ "${{ inputs.mode }}" = real ]; then m='[{"id":"real"}]'; else
-          m='[{"id":"key","key":"wrong"},{"id":"cap","cap":"1"},{"id":"preptime","prep":"5s"},{"id":"maketime","make":"0.2s"},{"id":"badvod","uuid":"00000000-0000-0000-0000-000000000000"},{"id":"off","sw":"off"},{"id":"mainsw","sw":"main","prep":"5s"}]'; fi
-          echo "m=$m" >> "$GITHUB_OUTPUT"
+          python3 - <<'P' >> "$GITHUB_OUTPUT"
+          import json,os,re
+          I=os.environ['ITEMS'].split(); assert I and all(re.fullmatch(r'[0-9a-f-]{36}:\d+',x) for x in I),'形が違う'
+          print('m='+json.dumps([dict(uuid=x[:36],run=x[37:],s=x[:8]) for x in I]))
+          P
   make:
-    needs: cases
-    if: inputs.made_run == ''
+    needs: list
     runs-on: ubuntu-latest
-    name: make-${{ matrix.c.id }}
-    timeout-minutes: 90
-    continue-on-error: true
-    strategy: {fail-fast: false, matrix: {c: "${{ fromJson(needs.cases.outputs.m) }}"}}
+    name: make-${{ matrix.c.s }}
+    timeout-minutes: 150
+    permissions: {contents: write, actions: read}
+    strategy: {fail-fast: false, max-parallel: 6, matrix: {c: "${{ fromJson(needs.list.outputs.m) }}"}}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         timeout-minutes: 5
-      - if: inputs.chat_run != ''
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
-        with: {name: chatpack, path: out, run-id: "${{ inputs.chat_run }}", github-token: "${{ github.token }}"}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with: {pattern: seg-*, path: segs, run-id: "${{ matrix.c.run }}", github-token: "${{ github.token }}"}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with: {python-version: "3.12"}
+      - name: コメント一式を作り直す
+        env:      # 焼いた時と同じ字の形 (process.yml と同じ物)。流れるコメントを消すのに使う
+          GH_TOKEN: ${{ github.token }}
+          FONT_URL: "https://raw.githubusercontent.com/google/fonts/7da950f21232dc96d330070ae4cd5b98f02026d3/ofl/bizudpgothic/BIZUDPGothic-Regular.ttf"
+          FONT_BLOB_SHA: "0753da0963c2fa25c5b5990d13f51842cb34e50d"
+          EMOJI_FONT_URL: "https://raw.githubusercontent.com/googlefonts/noto-emoji/f3ae03f5e9b3b8516fa151f7168159ca1a3e7515/fonts/NotoColorEmoji.ttf"
+          EMOJI_FONT_BLOB_SHA: "943741df1e37aa3ee3b5afc9129843fd8d81908c"
+          UUID: ${{ matrix.c.uuid }}
+          PYTHONPATH: scripts
+        run: |
+          df -h / | tail -1; pip install --quiet curl_cffi==0.14.0 pillow==12.2.0 numpy==2.2.6 fonttools==4.60.1; bash scripts/fetch_fonts.sh
+          python jingi_thumb/repack.py --uuid "$UUID" --segs segs --out out; echo "JT_SEG=$PWD/segs" >> "$GITHUB_ENV"
       - uses: ./.github/actions/jingi_thumb
         with:
-          uuid: ${{ matrix.c.uuid || inputs.uuid }}
-          key: ${{ inputs.mode == 'real' && secrets.GEMINI_IMAGE_KEY || 'wrong' }}
-          switch: ${{ matrix.c.sw || 'on' }}
-          artifact: jingi-thumb-${{ matrix.c.id }}
-          prep_limit: ${{ matrix.c.prep || '40m' }}
-          make_limit: ${{ matrix.c.make || '25m' }}
-          cap_each: ${{ matrix.c.cap || inputs.cap_each }}
-  post:
-    needs: [cases, make]
-    if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    name: post-${{ matrix.c.id }}
-    permissions: {contents: write, actions: read}
-    timeout-minutes: 30
-    strategy: {fail-fast: false, matrix: {c: "${{ fromJson(needs.cases.outputs.m) }}"}}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
-        with: {fetch-depth: 0}
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
-        with: {python-version: "3.12"}
-      - run: pip install --quiet google-auth==2.53.0 google-auth-httplib2==0.3.1 google-api-python-client==2.194.0
-      - if: inputs.made_run != ''
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
-        with: {name: jingi-thumb-real, path: jt, run-id: "${{ inputs.made_run }}", github-token: "${{ github.token }}"}
-      - if: inputs.made_run == ''
-        uses: ./.github/actions/jingi_thumb_take
-        continue-on-error: true
-        timeout-minutes: 10
-        with: {switch: "${{ matrix.c.sw || 'on' }}", artifact: "jingi-thumb-${{ matrix.c.id }}", job: "make-${{ matrix.c.id }}"}
-      - run: ls -l jt; cat jt/*.json || true
-      - run: python jingi_thumb/test_post.py --uuid "${{ inputs.uuid }}" --parts "${{ inputs.parts }}" --expect "${{ inputs.mode == 'real' && 'new' || 'red' }}"
-      - name: 記録の形
-        run: mkdir w; python jingi_thumb/record.py --meta out/meta.json --jt jt --red thumb.jpg --work w --run test; cat w/README.md; ls -R w
-      - if: inputs.mode == 'real'
-        name: 出来た画像を試し用のブランチに置く
-        env: {JT_BRANCH: jingi-thumbs-test}
-        run: bash jingi_thumb/record.sh
-      - if: inputs.mode == 'real'
-        name: 本数が合わない時と、YouTubeが新しい画像を断った時
+          uuid: ${{ matrix.c.uuid }}
+          key: ${{ secrets.GEMINI_IMAGE_KEY }}
+          switch: "on"
+          artifact: jingi-thumb-old-${{ matrix.c.s }}
+          prep_limit: 40m
+          make_limit: 80m
+          cap_each: ${{ inputs.cap_each }}
+      - name: 出来た画像を、見るためのブランチに置く
+        env: {UUID: "${{ matrix.c.uuid }}"}
         run: |
-          python jingi_thumb/test_post.py --uuid "${{ inputs.uuid }}" --parts "$(( ${{ inputs.parts }} + 1 ))" --expect red
-          python jingi_thumb/test_post.py --uuid "${{ inputs.uuid }}" --parts "${{ inputs.parts }}" --expect red --deny-new
-  edges:
-    # 作るジョブが無い、終わらない、届かない時に、待ちすぎず赤に戻るか。ほかの配信者が前と同じか
-    if: inputs.mode == 'fail'
-    runs-on: ubuntu-latest
-    name: edges
-    permissions: {contents: write}
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
-        with: {fetch-depth: 0}
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
-        with: {python-version: "3.12"}
-      - run: pip install --quiet google-auth==2.53.0 google-auth-httplib2==0.3.1 google-api-python-client==2.194.0
-      - name: 作るジョブが無い
-        uses: ./.github/actions/jingi_thumb_take
-        continue-on-error: true
-        with: {switch: "on", job: no-such-job}
-      - run: python jingi_thumb/test_post.py --uuid "${{ inputs.uuid }}" --parts 2 --expect red
-      - run: rm -rf jt
-      - name: 作るジョブが終わらない (待つのは2回だけ)
-        uses: ./.github/actions/jingi_thumb_take
-        continue-on-error: true
-        with: {switch: "on", job: edges, wait: "2"}
-      - run: python jingi_thumb/test_post.py --uuid "${{ inputs.uuid }}" --parts 1 --expect red
-      - run: rm -rf jt
-      - name: 待つ所が時間切れになる
-        uses: ./.github/actions/jingi_thumb_take
-        continue-on-error: true
-        timeout-minutes: 1
-        with: {switch: "on", job: edges}
-      - run: python jingi_thumb/test_post.py --uuid "${{ inputs.uuid }}" --parts 1 --expect red
-      - name: 前編だけ出来て、後編の途中で止められた時 (前編は新しい、後編は赤)
-        run: |
-          rm -rf jt; mkdir jt; printf '\xff\xd8\xffNEW' > jt/1.jpg
-          echo '{"n":2,"parts":[{"i":1,"new":true,"why":""}]}' > jt/result.json
-          python jingi_thumb/test_post.py --uuid "${{ inputs.uuid }}" --parts 2 --expect new,red
-      - name: 記録のブランチに書けるか (試し用のブランチ)
-        env: {JT_BRANCH: jingi-thumbs-test}
-        run: bash jingi_thumb/record.sh; bash jingi_thumb/record.sh
-      - name: ほかの配信者は変える前と同じか
-        run: |
-          git show 'a383d26:scripts/yt_upload.py' > /tmp/old.py
-          python jingi_thumb/test_post.py --others /tmp/old.py
+          ls -l jt; test -f jt/result.json
+          rm -rf /tmp/o; mkdir -p /tmp/o; cp jt/*.jpg jt/result.json /tmp/o/ 2>/dev/null || true
+          git config user.name kick-archive-bot; git config user.email actions@users.noreply.github.com
+          for k in 1 2 3 4 5 6 7 8; do
+            git fetch -q --depth 1 origin jingi-thumbs-test; git checkout -q -f -B old FETCH_HEAD; rm -rf "old/$UUID"; mkdir -p "old/$UUID"; cp /tmp/o/* "old/$UUID/"
+            git add "old/$UUID"; git commit -qm "過去の配信 $UUID"; git push -q origin HEAD:jingi-thumbs-test && exit 0; sleep $((RANDOM%20+3)); done; exit 1
