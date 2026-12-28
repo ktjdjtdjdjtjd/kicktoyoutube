@@ -22,7 +22,7 @@ jobs:
       - id: m
         run: |
           if [ "${{ inputs.mode }}" = real ]; then m='[{"id":"real"}]'; else
-          m='[{"id":"key","key":"wrong"},{"id":"cap","cap":"1"},{"id":"preptime","prep":"5s"},{"id":"maketime","make":"2s"},{"id":"badvod","uuid":"00000000-0000-0000-0000-000000000000"},{"id":"off","sw":"off"}]'; fi
+          m='[{"id":"key","key":"wrong"},{"id":"cap","cap":"1"},{"id":"preptime","prep":"5s"},{"id":"maketime","make":"0.2s"},{"id":"badvod","uuid":"00000000-0000-0000-0000-000000000000"},{"id":"off","sw":"off"}]'; fi
           echo "m=$m" >> "$GITHUB_OUTPUT"
   make:
     needs: cases
@@ -33,6 +33,7 @@ jobs:
     strategy: {fail-fast: false, matrix: {c: "${{ fromJson(needs.cases.outputs.m) }}"}}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        timeout-minutes: 5
       - if: inputs.chat_run != ''
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
         with: {name: chatpack, path: out, run-id: "${{ inputs.chat_run }}", github-token: "${{ github.token }}"}
@@ -102,6 +103,11 @@ jobs:
         timeout-minutes: 1
         with: {switch: "on", job: edges}
       - run: python jingi_thumb/test_post.py --uuid "${{ inputs.uuid }}" --parts 1 --expect red
+      - name: 前編だけ出来て、後編の途中で止められた時 (前編は新しい、後編は赤)
+        run: |
+          rm -rf jt; mkdir jt; printf '\xff\xd8\xffNEW' > jt/1.jpg
+          echo '{"n":2,"parts":[{"i":1,"new":true,"why":""}]}' > jt/result.json
+          python jingi_thumb/test_post.py --uuid "${{ inputs.uuid }}" --parts 2 --expect new,red
       - name: 記録のブランチに書けるか (試し用のブランチ)
         env: {JT_BRANCH: jingi-thumbs-test}
         run: bash jingi_thumb/record.sh; bash jingi_thumb/record.sh

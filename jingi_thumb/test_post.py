@@ -29,6 +29,7 @@ def main():
     s=json.loads((R/f'state/{a.uuid}.json').read_text(encoding='utf-8')); meta(s['slug'],a.uuid,s['title'],s['start_time'][:10])
     C=post(y,['--meta','out/meta.json','--privacy','','--thumb','thumb.jpg','--new-thumbs','jt'],a.parts,lambda p:a.deny_new and p!='thumb.jpg'); U=json.loads(Path('jt/used.json').read_text(encoding='utf-8'))['parts']
     T=[c for c in C if c[0]=='サムネ']; print(json.dumps(U,ensure_ascii=False,indent=1)); assert sum(c[0]=='動画' for c in C)==a.parts and len(T)==a.parts,'投稿かサムネが欠けた'
-    for i,(c,u) in enumerate(zip(T,U),1): got='red' if c[2]=='thumb.jpg' else 'new'; assert got==u['thumb']==a.expect,(got,u,a.expect); assert got=='red' or c[2]==f'jt/{i}.jpg'
+    W=(a.expect.split(',')*a.parts)[:a.parts]
+    for i,(c,u,e) in enumerate(zip(T,U,W),1): got='red' if c[2]=='thumb.jpg' else 'new'; assert got==u['thumb']==e,(got,u,e); assert got=='red' or c[2]==f'jt/{i}.jpg'
     print('OK',a.expect,a.parts,'本')
 if __name__=='__main__': main()
