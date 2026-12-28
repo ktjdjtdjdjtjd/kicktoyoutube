@@ -19,8 +19,8 @@ PROMPT='''あなたは日本のバラエティ番組のサムネ担当です。�
 2. まず、一番盛り上がっている場面を優先する（1秒のコメント数が2番目より2割以上多い候補は、3と4に反しない限り選ぶ）。選んだ場面が、題名に書かれた出来事そのもの（例: 祝賀会、大勝ち）なら題名の言葉を使い、use_title=true。それ以外は、選んだ場面の要約にして use_title=false（題名の言葉は plate に使ってよい）。
 3. 絵になる場面を選ぶ。人の表情、食べ物、服、物、場所など、写真で見て分かる物があること。クイズやゲームの場面は、本人の顔が大きく写り、画面を小窓で見せられるなら選んでよい。暗くて何も見えない道、人が写らない場面、ほかの人との私的な会話は選ばない。
 4. 言葉は、発言かコメントで確かめられる事だけ。盛らない。配信者の言葉として書く。病気、体の特徴、知能、お金に困っている話、ほかの人の名前や顔は、言葉にしない（題名に本人が書いている時だけ、題名の言葉のまま使ってよい）。
-5. big（一番大きい1行）は、「！」を含めて{mb}字まで。5〜6字が一番よい。大事な言葉だけ r（赤）か y（黄）、ほかは w（白）。「！」は前の言葉と同じ色。助詞は small=true。
-6. plate（すぐ上の色の札）は{mp}字まで。「いつ」「どこで」「何があって」のうち1つか2つを短く。大事な言葉だけ y、ほかは w。bigと同じ言葉を繰り返さない。
+5. big（一番大きい1行）は、「！」を含めて{mb}字まで（助詞も1字と数える）。5〜6字が一番よい。大事な言葉だけ r（赤）か y（黄）、ほかは w（白）。「！」は前の言葉と同じ色。助詞は small=true。
+6. plate（すぐ上の色の札）は、分けて書いた言葉を全部つないで{mp}字まで。6〜8字が一番よい。「いつ」「どこで」「何があって」のうち1つか2つを短く。大事な言葉だけ y、ほかは w。bigと同じ言葉を繰り返さない。
 7. note（物のそばの小さい一言）は{mn}字まで。写っている物の説明。無ければ空文字。
 8. want_in_frame には、画像に写っていてほしい物を書く。evidence には、根拠の発言やコメントを時刻つきで2つ以上、聞き間違いも直さずそのまま写す。
 9. 文字起こしは聞き間違いが多い。コメントと合わせて意味を読み、怪しい固有名詞や数字は使わない。
@@ -39,9 +39,9 @@ def cand(k,p,chat,tr,pad=60):
     st=max(1,len(keep)//45); s=[f'{hms(t)} {x}'+(f'（{seen[x]}回）' if seen[x]>2 else '') for t,x in keep[::st]][:45]
     q=[f'{hms(t)} {x}' for t,x in tr if p['start']-pad<=t<=p['end']+pad]; q=q[::max(1,len(q)//70)][:70]
     return f"[候補{k}] {hms(p['start'])}〜{hms(p['end'])} 1秒に{p['rate']}コメント\n発言:\n"+('\n'.join(q) or '（文字起こしなし）')+'\nコメント:\n'+('\n'.join(s) or '（なし）')
-def build(meta,slot,ps,chat,tr,used=()):
+def build(meta,slot,ps,chat,tr,used=(),dead=()):
     return PROMPT.format(title=meta['title'],date=meta['date'],mark=slot['mark'] or '分かれていない',n=slot['n'],i=slot['i'],s=hms(slot['start']),e=hms(slot['end']),
-        used='、'.join(used) or 'なし',mb=MAXBIG,mp=MAXPLATE,mn=MAXNOTE,cands='\n\n'.join(cand(k+1,p,chat,tr) for k,p in enumerate(ps)))
+        used='、'.join(used) or 'なし',mb=MAXBIG,mp=MAXPLATE,mn=MAXNOTE,cands='\n\n'.join(cand(k+1,p,chat,tr) for k,p in enumerate(ps) if k+1 not in dead))
 def body(prompt): return {"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"responseMimeType":"application/json","responseSchema":SCHEMA}}
 BAD=re.compile(r'https?:|[<>{}]|[A-Za-z0-9._%+-]+@')
 def check(r,ps,slot,used=(),src=''):
