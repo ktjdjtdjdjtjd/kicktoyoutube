@@ -15,6 +15,38 @@
    "url": "https://www.youtube.com/watch?v=TEST1",
    "run": "https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/52272156750",
    "image": "2026-12-16_01a27e73/1_new.jpg"
+  },
+  {
+   "date": "2026-12-15",
+   "title": "最後の晩餐！明日は、健康診断日。",
+   "uuid": "01a27849-8998-7238-a7fd-d8821ec4cee7",
+   "i": 2,
+   "n": 2,
+   "thumb": "new",
+   "why": "",
+   "plate": "真冬の路上で",
+   "big": "暑くて脱いだ！",
+   "scene": "6:48:15",
+   "yen": 3.64,
+   "url": "https://www.youtube.com/watch?v=TEST2",
+   "run": "https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/52277374627",
+   "image": "2026-12-15_01a27849/2_new.jpg"
+  },
+  {
+   "date": "2026-12-15",
+   "title": "最後の晩餐！明日は、健康診断日。",
+   "uuid": "01a27849-8998-7238-a7fd-d8821ec4cee7",
+   "i": 1,
+   "n": 2,
+   "thumb": "new",
+   "why": "",
+   "plate": "お店で注文し",
+   "big": "なまらうまい！",
+   "scene": "0:56:00",
+   "yen": 4.72,
+   "url": "https://www.youtube.com/watch?v=TEST1",
+   "run": "https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/52277374627",
+   "image": "2026-12-15_01a27849/1_new.jpg"
   }
  ]
 }
