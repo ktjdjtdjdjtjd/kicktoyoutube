@@ -13,7 +13,7 @@ def rows(meta,jt,run):
         plate=P.get(x['i'],{}).get('plate',''),big=P.get(x['i'],{}).get('big',''),scene=P.get(x['i'],{}).get('scene',''),yen=P.get(x['i'],{}).get('yen',0),url=x['url'],run=run) for x in u]
 def main():
     a=argparse.ArgumentParser(); [a.add_argument('--'+k,required=True) for k in ('meta','jt','red','work','run')]; a=a.parse_args()
-    meta=rd(a.meta); W=Path(a.work); d=f"{meta['date']}_{meta['uuid'][:8]}"; D=W/d; D.mkdir(exist_ok=True); L=rows(meta,a.jt,a.run)
+    meta=rd(a.meta); W=Path(a.work); d=f"{meta['date']}_{meta['uuid'][:8]}"; D=W/d; shutil.rmtree(D,ignore_errors=True); D.mkdir(); L=rows(meta,a.jt,a.run)
     for x in L:
         f=Path(a.jt,f"{x['i']}.jpg") if x['thumb']=='new' else Path(a.red) if x['thumb']=='red' else None
         if f and f.exists(): x['image']=f"{d}/{x['i']}_{x['thumb']}.jpg"; shutil.copy(f,W/x['image'])
