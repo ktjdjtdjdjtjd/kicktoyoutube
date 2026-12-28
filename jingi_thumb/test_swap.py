@@ -20,7 +20,7 @@ def main():
     swap.now=lambda:H(4); assert not swap.inwindow() and swap.inwindow(H(5)) and swap.inwindow(H(9)) and not swap.inwindow(H(10))
     L,S=swap.plan(sw,U,'check',None); assert swap.apply(sw,None)==0 and not sent and pub==old; assert {u for u,_ in S}=={'c','k','zz'} and [t['id'] for t in L if t['skip']]==['ev1']; assert {f.stem for f in (sw/'before').iterdir()}=={'av1','bv1','bv2','dv1'}
     print('OK 確かめだけでは何も送らず、前の画像は残る。画像の無い物、ほかの配信者、消えた動画は飛ばす')
-    swap.plan(sw,U,'swap',None); assert swap.apply(sw,put)==1 and not sent; print('OK 5時前は送らない')
+    swap.plan(sw,U,'swap',None); assert swap.apply(sw,put)==1 and not sent; print('OK 5時前は送らない'); swap.plan(sw,['a'],'swap',None,True); q=[]; swap.apply(sw,lambda v,f:q.append(v),tries=1); assert q==['av1']; (sw/'log.json').unlink(); print('OK 今すぐと決めた時だけ、時間の外でも送る')
     swap.now=lambda:H(5); (sw/'before/dv1.jpg').rename(T/'x'); swap.plan(sw,['a'],'swap',None); p=json.loads((sw/'plan.json').read_text()); swap.plan(sw,['d'],'swap',None); (sw/'before/dv1.jpg').unlink(); assert swap.apply(sw,put)==1 and not sent; (T/'x').rename(sw/'before/dv1.jpg'); print('OK 前の画像が保存されていない動画には送らない')
     n=[0]
     def lim(v,f):

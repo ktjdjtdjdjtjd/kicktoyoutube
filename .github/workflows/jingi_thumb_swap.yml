@@ -12,10 +12,15 @@ on:
       uuids:
         description: "配信の uuid を空白で区切って並べる。restore だけは all (付け替えた物を全部) も使える。hold は uuid/枠 (例 …/1) で片方だけも外せる"
         required: true
+      anytime:
+        description: "swap を5時から10時の外でも動かす。本人が「今すぐ」と言った時だけ"
+        type: boolean
+        default: false
   workflow_call:                                      # jingi_thumb_swap_morning から、朝の1回だけ呼ぶ
     inputs:
       mode: {type: string, required: true}
       uuids: {type: string, required: true}
+      anytime: {type: boolean, default: false}
 
 permissions:
   contents: write
@@ -31,6 +36,7 @@ jobs:
     env:
       MODE: ${{ inputs.mode }}
       UUIDS: ${{ inputs.uuids }}
+      ANYTIME: ${{ inputs.anytime }}
       RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
@@ -41,7 +47,7 @@ jobs:
       - run: pip install --quiet google-auth==2.53.0 google-auth-httplib2==0.3.1 google-api-python-client==2.194.0 pillow==12.2.0
       - name: 動画を確かめ、今の画像を手元に取る
         env: {YT_TOKEN_JSON_WAINAINA: "${{ secrets.YT_TOKEN_JSON_WAINAINA }}"}
-        run: python jingi_thumb/swap.py plan --mode "$MODE" --uuids "$UUIDS"
+        run: python jingi_thumb/swap.py plan --mode "$MODE" --uuids "$UUIDS" --anytime "$ANYTIME"
       - name: 前の画像を保存する (出来なければここで止まる)
         run: bash jingi_thumb/swap_push.sh "前の画像を保存 $GITHUB_RUN_ID"
       - name: 付け替えて、YouTubeから読み返す

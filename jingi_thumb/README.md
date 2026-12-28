@@ -13,7 +13,7 @@
 
 Actions の `jingi_thumb_swap`。画像は `jingi-thumb-swap` ブランチの `ready/<uuid>/<枠>.jpg` に先に置く。
 
-- `check` 確かめるだけ（前の画像の保存はする） / `swap` 付け替える（日本時間 5時から10時だけ） / `restore` 前の画像に戻す（`uuids` に `all` で全部）
+- `check` 確かめるだけ（前の画像の保存はする） / `swap` 付け替える（日本時間 5時から10時だけ。本人が「今すぐ」と言った時は `anytime` に印） / `restore` 前の画像に戻す（`uuids` に `all` で全部）
 - `hold` 付け替えから外す（`uuid`、または片方だけなら `uuid/1`） / `unhold` 外すのをやめる
 - 用意が無い動画は今のサムネのまま。結果は同じブランチの README.md と log.json
 

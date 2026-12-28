@@ -43,7 +43,7 @@ def hold(sw,names,on):
         u,_,i=x.partition('/')
         if not (re.fullmatch(r'[0-9a-f-]{36}',u) and (sw/'ready'/u).is_dir() and (not i or (i.isdigit() and (sw/'ready'/u/f'{i}.jpg').exists()))): raise SystemExit(f'用意した画像に無い名前: {x}')
     H=held(sw)|set(names) if on else held(sw)-set(names); (sw/'hold.txt').write_text(''.join(x+'\n' for x in sorted(H)),encoding='utf-8'); print('外している配信',sorted(H) or 'なし',flush=True)
-def plan(sw,uuids,mode,yt):
+def plan(sw,uuids,mode,yt,anytime=False):
     B=sw/'before'; B.mkdir(exist_ok=True); L=[]
     sent={x['id'] for x in rd(sw/'log.json') if x.get('mode')=='swap' and x['result'].startswith(('付いた','送った'))}; every=mode=='restore' and uuids==['all']; H=held(sw)
     if every: uuids=sorted(x.name for x in (sw/'ready').iterdir() if x.is_dir())                            # 記録を残す前に止まった時も戻せるように、用意した配信を全部見る
@@ -66,7 +66,7 @@ def plan(sw,uuids,mode,yt):
         except Exception as e: t['skip']='今の画像を読めない '+type(e).__name__
         print(t['date'],f"{t['i']}/{t['n']}",t['id'],t.get('privacy',''),'今との差',t.get('now_new'),t['skip'] or 'よし',flush=True); L.append(t)
     for u,w in S: print('飛ばす',u,w,flush=True)
-    (sw/'plan.json').write_text(json.dumps(dict(mode=mode,targets=L,skipped=S),ensure_ascii=False,indent=1),encoding='utf-8'); return L,S
+    (sw/'plan.json').write_text(json.dumps(dict(mode=mode,anytime=anytime,targets=L,skipped=S),ensure_ascii=False,indent=1),encoding='utf-8'); return L,S
 def rd(p):
     try: return json.loads(Path(p).read_text(encoding='utf-8'))
     except Exception: return []
@@ -76,7 +76,7 @@ def apply(sw,setter,gap=15,tries=20,wait=30,run=''):
     img=lambda t:(sw/'before'/f"{t['id']}.jpg" if p['mode']=='restore' else sw/'ready'/t['uuid']/f"{t['i']}.jpg")
     for t in G:
         r='' if (sw/'before'/f"{t['id']}.jpg").exists() else '前の画像が保存されていない'
-        if not r and not stop and p['mode']=='swap' and not inwindow(): stop=f'{OPEN}時から{CLOSE}時の外'
+        if not r and not stop and p['mode']=='swap' and not p.get('anytime') and not inwindow(): stop=f'{OPEN}時から{CLOSE}時の外'
         r=r or stop
         if not r:
             try: setter(t['id'],img(t)); D.append(t); time.sleep(gap)
@@ -101,11 +101,11 @@ def apply(sw,setter,gap=15,tries=20,wait=30,run=''):
     ok=sum(t['result'] in ('付いた','戻した') for t in G); print(f"{ok}枚できた / 送ったのは{len(D)}枚 / 対象{len(p['targets'])}枚 {stop}",flush=True)
     return 0 if ok==len(G) else 1
 def main():
-    a=argparse.ArgumentParser(); a.add_argument('do'); a.add_argument('--sw',default='sw'); a.add_argument('--uuids',default=''); a.add_argument('--mode',default='check'); a.add_argument('--run',default=''); a=a.parse_args(); sw=Path(a.sw)
+    a=argparse.ArgumentParser(); a.add_argument('do'); a.add_argument('--sw',default='sw'); a.add_argument('--uuids',default=''); a.add_argument('--mode',default='check'); a.add_argument('--anytime',default=''); a.add_argument('--run',default=''); a=a.parse_args(); sw=Path(a.sw)
     if a.do=='plan' and a.mode in ('hold','unhold'): hold(sw,a.uuids.replace(',',' ').split(),a.mode=='hold'); return
     if a.do=='plan':
-        if a.mode=='swap' and not inwindow(): raise SystemExit(f'今は{now():%H:%M}。付け替えは{OPEN}時から{CLOSE}時の間だけ')
-        plan(sw,a.uuids.replace(',',' ').split(),a.mode,service()[0]); return
+        if a.mode=='swap' and a.anytime!='true' and not inwindow(): raise SystemExit(f'今は{now():%H:%M}。付け替えは{OPEN}時から{CLOSE}時の間だけ')
+        plan(sw,a.uuids.replace(',',' ').split(),a.mode,service()[0],a.anytime=='true'); return
     if rd(sw/'plan.json')['mode']=='check': apply(sw,None); return
     from yt_upload import set_thumbnail
     c=service()[1]; sys.exit(apply(sw,lambda v,f:set_thumbnail(c,v,f),run=a.run))
