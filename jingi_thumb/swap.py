@@ -2,7 +2,7 @@
  python swap.py plan  --sw sw --uuids "u1 u2" --mode check|swap|restore   … YouTubeの動画を確かめ、今の画像を sw/before に保存
  python swap.py apply --sw sw                                             … 付け替えて、YouTubeから読み返す(modeがcheckなら何もしない)
 sw = jingi-thumb-swap ブランチ。ready/<uuid>/<枠>.jpg が付ける画像、before/<動画ID>.jpg が前の画像"""
-import argparse,datetime,io,json,random,sys,time,urllib.request
+import argparse,datetime,io,json,random,re,sys,time,urllib.request
 from pathlib import Path
 R=Path(__file__).resolve().parents[1]; sys.path.insert(0,str(R/'scripts'))
 SLUG='zingisukan2525'; JST=datetime.timezone(datetime.timedelta(hours=9)); OPEN,CLOSE=5,10      # 公開中のサムネを変えてよい時間(本人 12/28)
@@ -35,9 +35,18 @@ def service():
     from googleapiclient.discovery import build
     from yt_upload import channel_settings,get_credentials
     c=get_credentials(channel_settings(json.loads((R/'config.json').read_text(encoding='utf-8')),SLUG)['yt_token_env']); return build('youtube','v3',credentials=c),c
+def held(sw):
+    f=sw/'hold.txt'; return set(f.read_text(encoding='utf-8').split()) if f.exists() else set()
+def hold(sw,names,on):
+    """付け替えから外す配信 (uuid か uuid/枠)。用意が無い名前は、書き間違いとして止める"""
+    for x in names:
+        u,_,i=x.partition('/')
+        if not (re.fullmatch(r'[0-9a-f-]{36}',u) and (sw/'ready'/u).is_dir() and (not i or (i.isdigit() and (sw/'ready'/u/f'{i}.jpg').exists()))): raise SystemExit(f'用意した画像に無い名前: {x}')
+    H=held(sw)|set(names) if on else held(sw)-set(names); (sw/'hold.txt').write_text(''.join(x+'\n' for x in sorted(H)),encoding='utf-8'); print('外している配信',sorted(H) or 'なし',flush=True)
 def plan(sw,uuids,mode,yt):
     B=sw/'before'; B.mkdir(exist_ok=True); L=[]
-    if mode=='restore' and uuids==['all']: uuids=sorted({x['uuid'] for x in rd(sw/'log.json') if x['result']=='付いた'})
+    sent={x['id'] for x in rd(sw/'log.json') if x.get('mode')=='swap' and x['result'].startswith(('付いた','送った'))}; every=mode=='restore' and uuids==['all']; H=held(sw)
+    if every: uuids=sorted(x.name for x in (sw/'ready').iterdir() if x.is_dir())                            # 記録を残す前に止まった時も戻せるように、用意した配信を全部見る
     T,S=targets(uuids,sw/'ready'); V={}
     for k in range(0,len(T),50): V.update(videos(yt,[t['id'] for t in T[k:k+50]]))
     for t in T:
@@ -50,6 +59,8 @@ def plan(sw,uuids,mode,yt):
                 if not isimg(cur): t['skip']='今の画像を保存できない'
                 elif mode=='restore':
                     if not f.exists(): t['skip']='前の画像が無い'
+                    elif every and t['id'] not in sent and t['now_new']>=6: t['skip']='付け替えていない'
+                elif mode=='swap' and (t['uuid'] in H or f"{t['uuid']}/{t['i']}" in H): t['skip']='外すと決めた動画'
                 elif t['now_new']<6: t['skip']='もう新しいサムネ'
                 elif not f.exists(): f.write_bytes(cur)                       # 最初に保存した物だけが「前の画像」。あとから上書きしない
         except Exception as e: t['skip']='今の画像を読めない '+type(e).__name__
@@ -91,6 +102,7 @@ def apply(sw,setter,gap=15,tries=20,wait=30,run=''):
     return 0 if ok==len(G) else 1
 def main():
     a=argparse.ArgumentParser(); a.add_argument('do'); a.add_argument('--sw',default='sw'); a.add_argument('--uuids',default=''); a.add_argument('--mode',default='check'); a.add_argument('--run',default=''); a=a.parse_args(); sw=Path(a.sw)
+    if a.do=='plan' and a.mode in ('hold','unhold'): hold(sw,a.uuids.replace(',',' ').split(),a.mode=='hold'); return
     if a.do=='plan':
         if a.mode=='swap' and not inwindow(): raise SystemExit(f'今は{now():%H:%M}。付け替えは{OPEN}時から{CLOSE}時の間だけ')
         plan(sw,a.uuids.replace(',',' ').split(),a.mode,service()[0]); return

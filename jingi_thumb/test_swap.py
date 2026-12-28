@@ -32,5 +32,12 @@ def main():
     assert all((sw/f'before/{v}.jpg').read_bytes()==old[v] for v in ('av1','bv1','bv2','dv1')); print('OK 前の画像は、やり直しても上書きされない')
     swap.plan(sw,['a'],'restore',None); assert swap.apply(sw,lambda v,f:None,tries=2)==1; print('OK 送っても表示が変わらなければ、できたとは書かない')
     swap.now=lambda:H(20); sent.clear(); swap.plan(sw,['all'],'restore',None); assert swap.apply(sw,put)==0 and len(sent)==4 and all(swap.diff(pub[v],old[v])<6 for v in sent); print('OK 全部を前の画像に戻せる(時間を問わない)')
+    sent.clear(); swap.plan(sw,['all'],'restore',None); assert swap.apply(sw,put)==0 and len(sent)==4; swap.now=lambda:H(5); (sw/'log.json').unlink(); sent.clear(); put('av1',sw/'ready/a/1.jpg'); sent.clear(); swap.plan(sw,['all'],'restore',None); assert swap.apply(sw,put)==0 and sent==['av1']; print('OK 記録が無くても、付いた物だけを探して戻せる')
+    import re; swap.re=type('r',(),dict(fullmatch=staticmethod(lambda p,x:len(x)==1)))
+    swap.hold(sw,['a','b/2'],True); sent.clear(); swap.plan(sw,['a','b','d'],'swap',None); assert swap.apply(sw,put)==0 and sent==['bv1','dv1']; swap.hold(sw,['a','b/2'],False); swap.plan(sw,['a','b','d'],'swap',None); assert swap.apply(sw,put)==0 and sent==['bv1','dv1','av1','bv2']; print('OK 外すと決めた配信と枠には送らない。やめれば付く')
+    for x in (['q'],['a/9'],['a/x']):
+        try: swap.hold(sw,x,True); raise AssertionError(x)
+        except SystemExit: pass
+    print('OK 書き間違いの名前は止める')
     print((sw/'README.md').read_text(encoding='utf-8')[:900])
 if __name__=='__main__': main()

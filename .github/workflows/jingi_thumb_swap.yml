@@ -5,13 +5,17 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "check=確かめるだけ / swap=付け替える (日本時間 5時から10時だけ) / restore=前の画像に戻す"
+        description: "check=確かめるだけ / swap=付け替える (日本時間 5時から10時だけ) / restore=前の画像に戻す / hold=付け替えから外す / unhold=外すのをやめる"
         type: choice
-        options: [check, swap, restore]
+        options: [check, swap, restore, hold, unhold]
         default: check
       uuids:
-        description: "配信の uuid を空白で区切って並べる。restore だけは all (付け替えた物を全部) も使える"
+        description: "配信の uuid を空白で区切って並べる。restore だけは all (付け替えた物を全部) も使える。hold は uuid/枠 (例 …/1) で片方だけも外せる"
         required: true
+  workflow_call:                                      # jingi_thumb_swap_morning から、朝の1回だけ呼ぶ
+    inputs:
+      mode: {type: string, required: true}
+      uuids: {type: string, required: true}
 
 permissions:
   contents: write
@@ -41,6 +45,7 @@ jobs:
       - name: 前の画像を保存する (出来なければここで止まる)
         run: bash jingi_thumb/swap_push.sh "前の画像を保存 $GITHUB_RUN_ID"
       - name: 付け替えて、YouTubeから読み返す
+        if: ${{ inputs.mode != 'hold' && inputs.mode != 'unhold' }}
         env: {YT_TOKEN_JSON_WAINAINA: "${{ secrets.YT_TOKEN_JSON_WAINAINA }}"}
         run: python jingi_thumb/swap.py apply --run "$RUN"
       - name: 記録を残す

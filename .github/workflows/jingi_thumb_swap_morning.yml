@@ -1,0 +1,79 @@
+name: jingi_thumb_swap_morning
+# 夜のうちに1回だけ仕掛けておき、決めた時刻に jingi_thumb_swap を動かす。GitHub の cron は大きく遅れるので使わない。くり返さない
+# やめる: この実行を Cancel する。1配信だけ外す: jingi_thumb_swap を mode=hold で動かす (始まる前ならいつでも)
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check=時刻まで待って確かめるだけ / swap=時刻まで待って付け替える (5時から10時だけ)"
+        type: choice
+        options: [check, swap]
+        default: check
+      at:
+        description: "始める日時 (日本時間)。例 2026-12-29T05:01"
+        required: true
+      uuids:
+        description: "配信の uuid を空白で区切って並べる"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  AT: ${{ inputs.at }}
+  MODE: ${{ inputs.mode }}
+  # 時刻まで待つ。1つの job は6時間までなので、5時間40分で次の job に渡す
+  WAIT: |
+    [[ "$AT" =~ ^20[0-9]{2}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}$ ]] || { echo "日時の形が違う"; exit 1; }
+    T=$(TZ=Asia/Tokyo date -d "$AT" +%s); E=$(( $(date +%s) + 20400 ))
+    while N=$(date +%s); [ "$N" -lt "$T" ] && [ "$N" -lt "$E" ]; do L=$(( T - N )); sleep $(( L < 60 ? L : 60 )); done
+    TZ=Asia/Tokyo date
+
+jobs:
+  wait1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps: [{run: 'bash -euc "$WAIT"'}]
+  wait2:
+    needs: wait1
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps: [{run: 'bash -euc "$WAIT"'}]
+  wait3:
+    needs: wait2
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps: [{run: 'bash -euc "$WAIT"'}]
+  gate:
+    needs: wait3
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 決めた日の、決めた時刻のあとか。付け替えは5時から10時だけ
+        run: |
+          set -euo pipefail
+          T=$(TZ=Asia/Tokyo date -d "$AT" +%s); H=$(TZ=Asia/Tokyo date +%-H); D=$(TZ=Asia/Tokyo date +%F); TZ=Asia/Tokyo date
+          [ "$(date +%s)" -ge "$T" ] && [ "$D" = "${AT%T*}" ] || { echo "決めた日時ではない"; exit 1; }
+          [ "$MODE" = check ] || { [ "$H" -ge 5 ] && [ "$H" -lt 10 ]; } || { echo "5時から10時の外"; exit 1; }
+  swap:
+    needs: gate
+    if: ${{ !cancelled() && needs.gate.result == 'success' }}
+    uses: ./.github/workflows/jingi_thumb_swap.yml
+    with: {mode: "${{ inputs.mode }}", uuids: "${{ inputs.uuids }}"}
+    secrets: inherit
+  # 残りが出た時だけ、30分後にもう1回。10時を過ぎていれば swap.py が断る
+  again:
+    needs: swap
+    if: ${{ !cancelled() && needs.swap.result == 'failure' && inputs.mode == 'swap' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps: [{run: "sleep 1800"}]
+  swap_again:
+    needs: again
+    if: ${{ !cancelled() && needs.again.result == 'success' }}
+    uses: ./.github/workflows/jingi_thumb_swap.yml
+    with: {mode: "${{ inputs.mode }}", uuids: "${{ inputs.uuids }}"}
+    secrets: inherit
