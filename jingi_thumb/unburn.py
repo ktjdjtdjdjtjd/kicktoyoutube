@@ -1,11 +1,11 @@
 """焼き込まれた流れるコメントを、コマから消す。
-字がどこを流れるかは、焼いた時と同じ計算 (scripts/strip_render.py) で分かる。字の下の絵は、すぐ前後 (0.3秒以内) の、字が乗っていないコマの同じ場所から持ってくる。
+字がどこを流れるかは、焼いた時と同じ計算 (scripts/strip_render.py) で分かる。字の下の絵は、すぐ前後 (0.75秒以内) の、字が乗っていないコマの同じ場所から持ってくる。
 絵を想像で描き足すことはしない。前後のどのコマでも隠れている所だけ、すぐ周りの色でなだらかに埋める"""
 import json,subprocess
 import numpy as np
 from PIL import Image,ImageDraw,ImageFilter
 import strip_render as R, emotes
-FPS=60; HALF=18                                                   # 前後18コマ(0.3秒)まで見る
+FPS=60; HALF=45                                                   # 前後45コマ(0.75秒)まで見る
 def blur(g,r):
     """一辺 2r+1 の平均"""
     for ax in (0,1):
@@ -70,19 +70,19 @@ class Unburn:
         M=np.zeros((s.h,s.w),bool)
         for y,v,m,_ in L:
             o=int(round((t-a)*v)); P=m[:,o:o+s.w]; h=min(P.shape[0],s.h-y); M[y:y+h,:P.shape[1]]|=P[:h]>0
-        k=2*max(2,3)+1; return np.asarray(Image.fromarray((M*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(k)))>0
+        k=5; return np.asarray(Image.fromarray((M*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(k)))>0
     def clean(s,f,z,t):
-        """動画 f の z 秒(配信の t 秒)のコマ。戻り: (字を消した絵, 字が隠していた割合, 位置の合い具合, きれいに埋められなかった割合%)"""
+        """動画 f の z 秒(配信の t 秒)のコマ。戻り: (字を消した絵, 字が隠していた割合, 位置の合い具合, きれいに埋められなかった所)"""
         z0=max(0,z-HALF/FPS); V=s.grab(f,z0,2*HALF+1); c=min(len(V)-1,round((z-z0)*FPS)); t0=t-(z-z0)
         near=next((d for k,d in s.off.items() if abs(k-t)<=20),None); d,q=s.shift(V[c],t0+c/FPS,near)
         if near is not None and q<4: d,q=s.shift(V[c],t0+c/FPS)
         if d is not None and q>=8: s.off[t]=d
         elif any(rel<=t+3 and rel>=t-4 for rel,*_ in s.placed): raise RuntimeError('流れる字の位置が合わない')
-        else: return Image.fromarray(V[c]),0.,0.,0.                       # 字が無い所
+        else: return Image.fromarray(V[c]),0.,0.,np.zeros((s.h,s.w),bool)                       # 字が無い所
         a=t0+d-.05; L=s.lanes(a,t0+d+len(V)/FPS+.05); m=s.mask(L,a,t0+d+c/FPS); o=V[c].copy(); left=m.copy()
         g0=V[c].astype(np.float32).mean(2); T=64; E=round(T*.4)
-        C={}; K=sorted(range(len(V)),key=lambda k:abs(k-c))[1:]; mk={}; gk={}; G={}; bad=0
-        for thr in (5,10,1e8):                                             # よく合うコマから先に使う。合わないコマは最後まで残った所だけ
+        C={}; K=sorted((k for k in range(len(V)) if abs(k-c)<=18 or (k-c)%3==0),key=lambda k:abs(k-c))[1:]; mk={}; gk={}; G={}; bad=np.zeros((s.h,s.w),bool)
+        for thr in (4,9,18):                                               # よく合うコマから先に使う。合わないコマは使わない
             for k in K:                                                    # 近いコマから順に。手ぶれと顔の動きは、升目ごとに位置を合わせる
                 if not left.any(): break
                 if k not in mk:
@@ -96,8 +96,8 @@ class Unburn:
                         if e>thr: continue
                         yy,xx=np.nonzero(l); Y,X=yy+y+dy,xx+x+dx; z_=(Y>=0)&(Y<s.h)&(X>=0)&(X<s.w); yy,xx,Y,X=yy[z_],xx[z_],Y[z_],X[z_]; ok=~mk[k][Y,X]
                         o[yy[ok]+y,xx[ok]+x]=V[k][Y[ok],X[ok]]; l[yy[ok],xx[ok]]=False
-                        if thr>10: bad+=int(ok.sum())
-        bad+=int(left.sum())
+                        if thr>9: bad[yy[ok]+y,xx[ok]+x]=True
+        bad|=left
         if left.any():
             x=o.astype(np.float32); w=(~left).astype(np.float32)
             for r in (3,7,15,31,63):
@@ -105,4 +105,4 @@ class Unburn:
                 for ch in range(3): y=blur(x[...,ch]*w,r); o[...,ch][u]=np.clip(y[u]/n[u],0,255)
                 left&=~u
                 if not left.any(): break
-        return Image.fromarray(o),float(m.mean()),round(q,1),round(bad/max(1,m.size)*100,2)
+        return Image.fromarray(o),float(m.mean()),round(q,1),bad

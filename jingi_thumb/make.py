@@ -8,6 +8,7 @@ from frames import near
 from money import Money,Over,Refused
 TEXT='gemini-flash-latest'                                      # 章立てと同じ
 CRISP=.24                                                        # 小窓のくっきり度の下限(ぶれたケーキ0.19、読める服0.25)
+SPOIL=.015                                                       # コメントを消した跡が、顔にこれより多く残るコマは使わない
 def text(mo,parts,schema,what,out=2000,worst=2):
     b=frames.body(parts,schema); b['generationConfig']['maxOutputTokens']=out
     for _ in range(2):
@@ -43,7 +44,7 @@ def inset(mo,src,F,show,must,mmdd):
     for x in r['items']:
         if x['ok'] and len(x['box'])==4 and 1<=x['n']<=len(C):
             b=frames.px(x['box']); t,im=C[x['n']-1]
-            if b[2]-b[0]>=120 and b[3]-b[1]>=90: o.append((frames.crispness(im,b),t,im,b))
+            if b[2]-b[0]>=120 and b[3]-b[1]>=90 and src.spoil(t,b)<=.03: o.append((frames.crispness(im,b),t,im,b))
     o.sort(key=lambda v:-v[0]); return o[0] if o and o[0][0]>=CRISP else None
 def make(w,pt,must,s,p,F,sh,src,mo,out,S,mmdd,col,W,log):
     """1つの場面と1つの言葉で、コマを選んで組む。出来なければ None"""
@@ -55,11 +56,12 @@ def make(w,pt,must,s,p,F,sh,src,mo,out,S,mmdd,col,W,log):
         if len(g['face'])!=4: continue
         c0=frames.crispness(im,frames.px(g['face']))
         if c0<.32:                                            # 顔が少しぶれていたら、すぐ前後の、顔がもっとくっきりしたコマに替える
-            c=[(frames.crispness(x,frames.px(g['face'])),y,x) for y,x in near(src,t,(-.6,-.4,-.2,.2,.4,.6))]; m=max(c,key=lambda v:v[0]) if c else (0,)
+            c=[(frames.crispness(x,frames.px(g['face'])),y,x) for y,x in near(src,t,(-.6,-.4,-.2,.2,.4,.6)) if src.spoil(y,frames.px(g['face']))<=SPOIL]; m=max(c,key=lambda v:v[0]) if c else (0,)
             if m[0]>c0*1.2: t,im=m[1],m[2]; g=det(im); log.append(dict(コマ=t,くっきり=[c0,m[0]],**g))
         if not g['ok'] or len(g['face'])!=4: continue
         face=frames.px(g['face']); mouth=g['mouth_bottom']*.72
         if not(face[3]-face[1]>60 and face[0]<face[2] and face[1]<mouth<=face[3]+20): log.append('顔の位置がおかしい'); continue
+        if src.spoil(t,face)>SPOIL: log.append('顔にコメントの消し跡が残る'); continue
         obj=frames.px(g['object_box']) if must and g['object_ok'] and len(g['object_box'])==4 else None
         L=lambda x:layout.compose(im,None,face,mouth,[(y['t'],y['c'],.8 if y.get('small') else 1) for y in w['big']],[(y['t'],y['c']) for y in w['plate']],mmdd,S['i'],S['n'],x and x[3],x and x[2],(s['note'] or must)[:scene.MAXNOTE] if x else '',col=col,obj=obj,others=[frames.px(b) for b in g['others'] if len(b)==4])
         z,info=L(None)
@@ -86,7 +88,7 @@ def one(d,k,used,src,mo,out,col):
             if s['peak'] in dead: continue
             dead.add(s['peak']); p=ps[s['peak']-1]
             T=frames.times(p,n=24,center=sec(s['time']))
-            F=[(t,im) for t,im in src.pick(T) if frames.usable(frames.score(im))]
+            F=[(t,im) for t,im in src.pick(T) if frames.usable(frames.score(im)) and src.spoil(t)<=.06]
             if not F: log.append(f"候補{s['peak']}: 明るさとぶれで全部外れた"); continue
             sh=frames.sheet([x[1] for x in F]); sh.save(out/f"4_一覧_候補{s['peak']}.jpg",quality=85); M=lambda w:'' if w['must_show'].strip() in ('なし','無し') else w['must_show'].strip()
             for w,pt in C[:1]+[c for c in C[1:] if not M(c[0])][:1]:      # 1番の言葉の物が写っていなければ、物が要らない言葉に替える
