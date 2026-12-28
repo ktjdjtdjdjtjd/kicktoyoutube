@@ -3,7 +3,7 @@ description: ジンギスカンの新しいサムネを作り、artifact に置�
 inputs:
   uuid: {required: true, description: Kick VOD uuid}
   key: {required: true, description: サムネ専用の Gemini の鍵}
-  switch: {default: "", description: "試し用。空なら main の jingi_thumb/switch を読む"}
+  switch: {default: main, description: "main なら main の jingi_thumb/switch を読む。on と off は試し用"}
   artifact: {default: jingi-thumb, description: 置く artifact の名前}
   prep_limit: {default: 40m, description: 文字起こしまでの時間の上限}
   make_limit: {default: 25m, description: サムネ作りの時間の上限}
@@ -15,7 +15,7 @@ runs:
       shell: bash
       env: {GH_TOKEN: "${{ github.token }}", SW: "${{ inputs.switch }}"}
       run: |
-        mkdir -p jt; s=${SW:-$(timeout 60 bash jingi_thumb/switch.sh || true)}
+        mkdir -p jt; s=$SW; [ "$s" = main ] && s=$(timeout 60 bash jingi_thumb/switch.sh || true)
         echo "switch=$s"; echo "on=$([ "$s" = on ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
     - if: steps.sw.outputs.on == 'true'
       continue-on-error: true

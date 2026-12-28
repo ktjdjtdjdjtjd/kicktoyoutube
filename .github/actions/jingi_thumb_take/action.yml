@@ -1,7 +1,7 @@
 name: jingi_thumb_take
 description: 投稿の直前に、新しいサムネを受け取って jt/ に置く。待つのは wait 回 (30秒ずつ) まで。無ければ空のまま
 inputs:
-  switch: {default: "", description: "試し用。空なら main の jingi_thumb/switch を読む"}
+  switch: {default: main, description: "main なら main の jingi_thumb/switch を読む。on と off は試し用"}
   artifact: {default: jingi-thumb, description: artifact の名前}
   job: {default: jingi_thumb, description: 作っているジョブの名前}
   wait: {default: "60", description: 待つ回数の上限}
@@ -12,7 +12,7 @@ runs:
       shell: bash
       env: {GH_TOKEN: "${{ github.token }}", SW: "${{ inputs.switch }}", JOB: "${{ inputs.job }}", N: "${{ inputs.wait }}"}
       run: |
-        mkdir -p jt; s=${SW:-$(timeout 60 bash jingi_thumb/switch.sh || true)}; echo "switch=$s"
+        mkdir -p jt; s=$SW; [ "$s" = main ] && s=$(timeout 60 bash jingi_thumb/switch.sh || true); echo "switch=$s"
         [ "$s" = on ] || { echo '{"switch":"false"}' > jt/steps.json; exit 0; }
         miss=0
         for k in $(seq 1 "$N"); do

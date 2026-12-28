@@ -23,7 +23,7 @@ jobs:
       - id: m
         run: |
           if [ "${{ inputs.mode }}" = real ]; then m='[{"id":"real"}]'; else
-          m='[{"id":"key","key":"wrong"},{"id":"cap","cap":"1"},{"id":"preptime","prep":"5s"},{"id":"maketime","make":"0.2s"},{"id":"badvod","uuid":"00000000-0000-0000-0000-000000000000"},{"id":"off","sw":"off"}]'; fi
+          m='[{"id":"key","key":"wrong"},{"id":"cap","cap":"1"},{"id":"preptime","prep":"5s"},{"id":"maketime","make":"0.2s"},{"id":"badvod","uuid":"00000000-0000-0000-0000-000000000000"},{"id":"off","sw":"off"},{"id":"mainsw","sw":"main","prep":"5s"}]'; fi
           echo "m=$m" >> "$GITHUB_OUTPUT"
   make:
     needs: cases
