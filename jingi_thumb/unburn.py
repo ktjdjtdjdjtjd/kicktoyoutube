@@ -22,7 +22,7 @@ def move(a,b,ma,mb,R,st,c=(0,0),need=60):
             if n<need: continue
             e=float((np.abs(a[y0:y1:st,x0:x1:st]-b[y0+dy:y1+dy:st,x0+dx:x1+dx:st])*u).sum()/n)+.02*(abs(dy-c[0])+abs(dx-c[1]))
             if e<best[0]: best=(e,(dy,dx))
-    return best[1]
+    return best
 class Unburn:
     def __init__(s,video,chat,emote_dir,font,emoji,cfg,uuid):
         w,h=map(int,subprocess.run(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height','-of','csv=p=0',str(video)],capture_output=True,text=True,check=True).stdout.strip().split('\n')[0].strip(',').split(','))
@@ -72,26 +72,32 @@ class Unburn:
             o=int(round((t-a)*v)); P=m[:,o:o+s.w]; h=min(P.shape[0],s.h-y); M[y:y+h,:P.shape[1]]|=P[:h]>0
         k=2*max(2,3)+1; return np.asarray(Image.fromarray((M*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(k)))>0
     def clean(s,f,z,t):
-        """動画 f の z 秒(配信の t 秒)のコマ。戻り: (字を消した絵, 残った割合, 合い具合)"""
+        """動画 f の z 秒(配信の t 秒)のコマ。戻り: (字を消した絵, 字が隠していた割合, 位置の合い具合, きれいに埋められなかった割合%)"""
         z0=max(0,z-HALF/FPS); V=s.grab(f,z0,2*HALF+1); c=min(len(V)-1,round((z-z0)*FPS)); t0=t-(z-z0)
         near=next((d for k,d in s.off.items() if abs(k-t)<=20),None); d,q=s.shift(V[c],t0+c/FPS,near)
         if near is not None and q<4: d,q=s.shift(V[c],t0+c/FPS)
         if d is not None and q>=8: s.off[t]=d
         elif any(rel<=t+3 and rel>=t-4 for rel,*_ in s.placed): raise RuntimeError('流れる字の位置が合わない')
-        else: return Image.fromarray(V[c]),0.,0.                       # 字が無い所
+        else: return Image.fromarray(V[c]),0.,0.,0.                       # 字が無い所
         a=t0+d-.05; L=s.lanes(a,t0+d+len(V)/FPS+.05); m=s.mask(L,a,t0+d+c/FPS); o=V[c].copy(); left=m.copy()
         g0=V[c].astype(np.float32).mean(2); T=64; E=round(T*.4)
-        for k in sorted(range(len(V)),key=lambda k:abs(k-c))[1:]:           # 近いコマから順に。手ぶれと顔の動きは、升目ごとに位置を合わせる
-            if not left.any(): break
-            mk=s.mask(L,a,t0+d+k/FPS); gk=V[k].astype(np.float32).mean(2); G=move(g0[::4,::4],gk[::4,::4],m[::4,::4],mk[::4,::4],6,2); G=(G[0]*4,G[1]*4)
-            for y in range(0,s.h,T):
-                for x in range(0,s.w,T):
-                    l=left[y:y+T,x:x+T]
-                    if not l.any(): continue
-                    A,B=max(0,y-E),max(0,x-E); r=move(g0[A:y+T+E,B:x+T+E],gk,m[A:y+T+E,B:x+T+E],mk,5,3,(A+G[0],B+G[1])) if 0<=A+G[0]-5 and 0<=B+G[1]-5 else None
-                    dy,dx=(r[0]-A,r[1]-B) if r else G
-                    yy,xx=np.nonzero(l); Y,X=yy+y+dy,xx+x+dx; z_=(Y>=0)&(Y<s.h)&(X>=0)&(X<s.w); yy,xx,Y,X=yy[z_],xx[z_],Y[z_],X[z_]; ok=~mk[Y,X]
-                    o[yy[ok]+y,xx[ok]+x]=V[k][Y[ok],X[ok]]; l[yy[ok],xx[ok]]=False
+        C={}; K=sorted(range(len(V)),key=lambda k:abs(k-c))[1:]; mk={}; gk={}; G={}; bad=0
+        for thr in (5,10,1e8):                                             # よく合うコマから先に使う。合わないコマは最後まで残った所だけ
+            for k in K:                                                    # 近いコマから順に。手ぶれと顔の動きは、升目ごとに位置を合わせる
+                if not left.any(): break
+                if k not in mk:
+                    mk[k]=s.mask(L,a,t0+d+k/FPS); gk[k]=V[k].astype(np.float32).mean(2); q_=move(g0[::4,::4],gk[k][::4,::4],m[::4,::4],mk[k][::4,::4],6,2)[1]; G[k]=(q_[0]*4,q_[1]*4)
+                for y in range(0,s.h,T):
+                    for x in range(0,s.w,T):
+                        l=left[y:y+T,x:x+T]
+                        if not l.any(): continue
+                        if (k,y,x) not in C: A,B=max(0,y-E),max(0,x-E); e,v=move(g0[A:y+T+E,B:x+T+E],gk[k],m[A:y+T+E,B:x+T+E],mk[k],5,3,(A+G[k][0],B+G[k][1])); C[k,y,x]=(e,v[0]-A,v[1]-B)
+                        e,dy,dx=C[k,y,x]
+                        if e>thr: continue
+                        yy,xx=np.nonzero(l); Y,X=yy+y+dy,xx+x+dx; z_=(Y>=0)&(Y<s.h)&(X>=0)&(X<s.w); yy,xx,Y,X=yy[z_],xx[z_],Y[z_],X[z_]; ok=~mk[k][Y,X]
+                        o[yy[ok]+y,xx[ok]+x]=V[k][Y[ok],X[ok]]; l[yy[ok],xx[ok]]=False
+                        if thr>10: bad+=int(ok.sum())
+        bad+=int(left.sum())
         if left.any():
             x=o.astype(np.float32); w=(~left).astype(np.float32)
             for r in (3,7,15,31,63):
@@ -99,4 +105,4 @@ class Unburn:
                 for ch in range(3): y=blur(x[...,ch]*w,r); o[...,ch][u]=np.clip(y[u]/n[u],0,255)
                 left&=~u
                 if not left.any(): break
-        return Image.fromarray(o),float(m.mean()),round(q,1)
+        return Image.fromarray(o),float(m.mean()),round(q,1),round(bad/max(1,m.size)*100,2)

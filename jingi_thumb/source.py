@@ -64,7 +64,7 @@ class SegSrc(Src):
         import json,unburn
         f,z=s.at(t); m=json.loads(Path('out/meta.json').read_text(encoding='utf-8'))
         with s.lock: s.u=s.u or unburn.Unburn(s.f[0],'out/chat.jsonl','out/emotes','fonts/BIZUDPGothic-Regular.ttf','fonts/NotoColorEmoji.ttf',json.loads(Path('config.json').read_text(encoding='utf-8')),m['uuid'])
-        im,cov,q=s.u.clean(f,z,t); print('コマ',round(t,1),'字の割合',round(cov,2),'合い',q,flush=True); return im
+        im,cov,q,bad=s.u.clean(f,z,t); print('コマ',round(t,1),'字の割合',round(cov,2),'合い',q,'埋め残し',bad,flush=True); return im
     def crowd(s,t): return sum(len(c) for r,c in s.chat if t-6<=r<=t+.2)
     def pick(s,ts):
         """決めた時刻の前後2秒で、流れている字が一番少ない所にずらす"""
