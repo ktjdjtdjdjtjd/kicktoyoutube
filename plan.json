@@ -3,59 +3,26 @@
  "anytime": false,
  "targets": [
   {
-   "uuid": "4e9f1d9e-dad3-451c-bf2a-a48737ac5a87",
+   "uuid": "90c066d5-dc34-4e5f-b7a3-217014352292",
    "i": 1,
    "n": 1,
-   "id": "GaQTsEFuJIg",
-   "title": "配信者IQテストに参加します。最下位だけはまじ避けたい！",
-   "date": "2026-10-12",
+   "id": "nmEV4rj8iPg",
+   "title": "キッカーズ1軍メンバー崩壊の危機。21時から緊急会議！",
+   "date": "2026-11-05",
    "skip": "",
    "privacy": "public",
-   "now_new": 74.7
+   "now_new": 77.0
   },
   {
-   "uuid": "c5639aac-98e7-4d53-b637-d25e3bbc4dcb",
+   "uuid": "570bae01-d620-49ce-9d8f-938a6845d35b",
    "i": 1,
    "n": 1,
-   "id": "ANE2M8Xh5Zg",
-   "title": "大変な事が起きた。。。",
-   "date": "2026-10-28",
+   "id": "Np37Hd2wPRQ",
+   "title": "【月1企画】潔癖症が札幌の街を綺麗にする。絶賛彼女募集中です！",
+   "date": "2026-11-02",
    "skip": "",
    "privacy": "public",
-   "now_new": 77.1
-  },
-  {
-   "uuid": "1a225bac-a22c-42e0-b485-0a09192b0391",
-   "i": 1,
-   "n": 1,
-   "id": "MwGPLZXVjGY",
-   "title": "Xが凍結されていました。生きた心地がしない！",
-   "date": "2026-10-30",
-   "skip": "",
-   "privacy": "public",
-   "now_new": 81.5
-  },
-  {
-   "uuid": "ef9bd570-9bc0-4e1a-ab1e-9e7e6a53aaad",
-   "i": 1,
-   "n": 1,
-   "id": "bADKKUkXufc",
-   "title": "ハロウィン２０２６年編。不細工な自分でもモテる日！",
-   "date": "2026-10-31",
-   "skip": "",
-   "privacy": "public",
-   "now_new": 73.3
-  },
-  {
-   "uuid": "93ea62f6-b660-4dea-8cd2-e603233b2a93",
-   "i": 1,
-   "n": 1,
-   "id": "u3gPzwmfQ5k",
-   "title": "【IQ62の挑戦】ジグソーパズル1000ピースクリアするまで終われません！",
-   "date": "2026-11-28",
-   "skip": "",
-   "privacy": "public",
-   "now_new": 63.6
+   "now_new": 65.8
   }
  ],
  "skipped": []
