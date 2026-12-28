@@ -5,7 +5,7 @@
 |日付|枠|使ったサムネ|言葉|赤に戻った理由|円|動画|実行記録|
 |--|--|--|--|--|--|--|--|
 |2026-12-27 【有馬記念】生牡蠣のせいで体調が悪い！|1/1|[新しいサムネ](2026-12-27_01a2b73f/1_new.jpg)|病院で検査 陰性だった！||2.63|[YouTube](https://www.youtube.com/watch?v=TEST1)|[記録](https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/52335241232)|
-|2026-12-27 【有馬記念】生牡蠣のせいで体調が悪い！|1/1|[新しいサムネ](2026-12-27_01a2b58c/1_new.jpg)|体調不良でマスク 生牡蠣ヤバい！||4.43|[YouTube](https://www.youtube.com/watch?v=TEST1)|[記録](https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/52335269562)|
+|2026-12-27 【有馬記念】生牡蠣のせいで体調が悪い！|1/1|[新しいサムネ](2026-12-27_01a2b58c/1_new.jpg)|生牡蠣のせいで 体調悪い！||2.85|[YouTube](https://www.youtube.com/watch?v=TEST1)|[記録](https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/52341626118)|
 |2026-12-16 バリウムの影響で3回お漏らししてしまった。。。|2/2|[今の赤いサムネ](2026-12-16_01a27e73/2_red.jpg)| |この枠のサムネを作る前に止まった|0|[YouTube](https://www.youtube.com/watch?v=TEST2)|[記録](https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/52278488460)|
 |2026-12-16 バリウムの影響で3回お漏らししてしまった。。。|1/2|[新しいサムネ](2026-12-16_01a27e73/1_new.jpg)| ||0|[YouTube](https://www.youtube.com/watch?v=TEST1)|[記録](https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/52278488460)|
 |2026-12-15 最後の晩餐！明日は、健康診断日。|2/2|[新しいサムネ](2026-12-15_01a27849/2_new.jpg)|真冬の路上で 暑くて脱いだ！||3.64|[YouTube](https://www.youtube.com/watch?v=TEST2)|[記録](https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/52277374627)|
