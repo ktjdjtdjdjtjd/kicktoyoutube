@@ -4,6 +4,8 @@
 
 |日時|配信|枠|結果|動画|付ける画像|前の画像|
 |--|--|--|--|--|--|--|
+|12-29T06:17|2026-11-05 キッカーズ1軍メンバー崩壊の危機。21時から緊急会議！|1/1|付いた|[YouTube](https://www.youtube.com/watch?v=nmEV4rj8iPg)|[新](ready/90c066d5-dc34-4e5f-b7a3-217014352292/1.jpg)|[前](before/nmEV4rj8iPg.jpg)|
+|12-29T06:17|2026-11-02 【月1企画】潔癖症が札幌の街を綺麗にする。絶賛彼女募集中です！|1/1|付いた|[YouTube](https://www.youtube.com/watch?v=Np37Hd2wPRQ)|[新](ready/570bae01-d620-49ce-9d8f-938a6845d35b/1.jpg)|[前](before/Np37Hd2wPRQ.jpg)|
 |12-29T05:51|2026-10-12 配信者IQテストに参加します。最下位だけはまじ避けたい！|1/1|付いた|[YouTube](https://www.youtube.com/watch?v=GaQTsEFuJIg)|[新](ready/4e9f1d9e-dad3-451c-bf2a-a48737ac5a87/1.jpg)|[前](before/GaQTsEFuJIg.jpg)|
 |12-29T05:51|2026-10-28 大変な事が起きた。。。|1/1|付いた|[YouTube](https://www.youtube.com/watch?v=ANE2M8Xh5Zg)|[新](ready/c5639aac-98e7-4d53-b637-d25e3bbc4dcb/1.jpg)|[前](before/ANE2M8Xh5Zg.jpg)|
 |12-29T05:51|2026-10-30 Xが凍結されていました。生きた心地がしない！|1/1|付いた|[YouTube](https://www.youtube.com/watch?v=MwGPLZXVjGY)|[新](ready/1a225bac-a22c-42e0-b485-0a09192b0391/1.jpg)|[前](before/MwGPLZXVjGY.jpg)|
