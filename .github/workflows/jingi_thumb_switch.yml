@@ -1,0 +1,29 @@
+name: jingi_thumb_switch
+# ジンギスカンのサムネを、前の赤いサムネに戻す (または新しい方にする)。Run workflow を押すだけ。
+# 公開済みの動画のサムネは変わらない。次に投稿される動画から効く (処理の途中の配信にも効く)
+on:
+  workflow_dispatch:
+    inputs:
+      to:
+        description: "どちらのサムネを使うか"
+        type: choice
+        options: ["前の赤いサムネに戻す", "新しいサムネを使う"]
+        default: "前の赤いサムネに戻す"
+
+permissions:
+  contents: write
+
+jobs:
+  switch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          ref: main
+      - env:
+          TO: ${{ inputs.to }}
+        run: |
+          [ "$TO" = "新しいサムネを使う" ] && v=on || v=off
+          echo "$v" > jingi_thumb/switch
+          PYTHONPATH=scripts python3 -c "import sys;from repo_state import commit_paths;sys.exit(0 if commit_paths(['jingi_thumb/switch'],'jingi_thumb: switch $v') else 1)"

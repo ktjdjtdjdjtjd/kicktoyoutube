@@ -208,6 +208,27 @@ jobs:
           if-no-files-found: error
           retention-days: ${{ inputs.slug == 'zingisukan2525' && 90 || 3 }}
 
+  jingi_thumb:
+    # ジンギスカンだけの新しいサムネ。焼き込みと並べて作るので、投稿は遅くならない。
+    # 失敗しても投稿は止まらず、今の赤いサムネになる。前に戻す時は jingi_thumb_switch を動かす
+    needs: plan
+    if: ${{ needs.plan.outputs.skip != 'true' && !inputs.trial_mode && inputs.slug == 'zingisukan2525' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    continue-on-error: true
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          name: chatpack
+          path: out
+      - uses: ./.github/actions/jingi_thumb
+        with:
+          uuid: ${{ inputs.uuid }}
+          key: ${{ secrets.GEMINI_IMAGE_KEY }}
+
   assemble:
     needs: [plan, burn]
     if: ${{ !inputs.trial_mode }}
@@ -250,6 +271,11 @@ jobs:
             --font fonts/BIZUDPGothic-Regular.ttf \
             --emoji-font fonts/NotoColorEmoji.ttf \
             --out thumb.jpg --fallback-video final.mp4 || echo "thumbnail generation failed — continue without"
+      - name: Take the new thumbnail (ジンギスカンだけ。無ければ今の赤いサムネ)
+        if: inputs.slug == 'zingisukan2525'
+        continue-on-error: true
+        timeout-minutes: 40
+        uses: ./.github/actions/jingi_thumb_take
       - name: Upload to YouTube
         id: upload
         env:
@@ -259,12 +285,18 @@ jobs:
           YT_TOKEN_JSON_TENGU: ${{ secrets.YT_TOKEN_JSON_TENGU }}
         run: |
           PYTHONPATH=scripts python scripts/yt_upload.py final.mp4 \
-            --meta out/meta.json --privacy "${{ inputs.privacy }}" --thumb thumb.jpg
+            --meta out/meta.json --privacy "${{ inputs.privacy }}" --thumb thumb.jpg \
+            ${{ inputs.slug == 'zingisukan2525' && '--new-thumbs jt' || '' }}
       - name: Mark done
         run: |
           PYTHONPATH=scripts python scripts/mark_done.py "${{ inputs.uuid }}" \
             --status done --yt-url "${{ steps.upload.outputs.yt_url }}" \
             --yt-parts '${{ steps.upload.outputs.yt_parts }}'
+      - name: Record the thumbnail (jingi-thumbs ブランチ)
+        if: ${{ !cancelled() && inputs.slug == 'zingisukan2525' }}
+        continue-on-error: true
+        timeout-minutes: 5
+        run: bash jingi_thumb/record.sh
       - name: Notify (Discord, optional)
         if: always()
         env:

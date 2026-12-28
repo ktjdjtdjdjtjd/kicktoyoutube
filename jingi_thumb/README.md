@@ -1,0 +1,10 @@
+# ジンギスカンの新しいサムネ
+
+`process.yml` の `jingi_thumb` ジョブが、焼き込みと並べて作る。投稿の直前に `jingi_thumb_take` が受け取り、`yt_upload.py --new-thumbs jt` が本ごとに付ける。
+
+- 作れない、時間切れ、料金の上限、本数が合わない、のどれでも、その本は今の赤いサムネ（`scripts/thumbnail.py`）になる。投稿は止まらない
+- **前に戻す**: Actions の `jingi_thumb_switch` で Run workflow を押す（`switch` が `off` になる）
+- 結果の記録と画像: `jingi-thumbs` ブランチ
+- 確かめ: Actions の `jingi_thumb_trial`（YouTubeには送らない）。1枚あたりの料金の上限は12円、ふだんは約3円
+
+`slots.py` 枠と山 / `prep.py` 文字起こし / `scene.py` 場面と言葉 / `frames.py` コマ選び / `look.py` `layout.py` 見た目 / `money.py` 料金の上限 / `make.py` 全体 / `record.py` 記録

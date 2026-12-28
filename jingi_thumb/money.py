@@ -17,7 +17,7 @@ class Money:
             try: j=json.loads(urllib.request.urlopen(q,timeout=300).read()); break
             except urllib.error.HTTPError as e:
                 t=e.read().decode('utf-8','replace')[:900]; s.rows.append({'種類':kind,'何':what,'円':0,'失敗':f'HTTP {e.code} {t}'}); s.save()
-                if e.code in (500,502,503,504) and k<2: time.sleep(20*(k+1)); continue
+                if e.code in (429,500,502,503,504) and k<2: time.sleep(20*(k+1)); continue
                 raise Refused(f'{kind} HTTP {e.code}: {t[:300]}')
         u=j.get('usageMetadata',{}); v=j.get('modelVersion',model); i=u.get('promptTokenCount',0); th=u.get('thoughtsTokenCount',0); out=u.get('candidatesTokenCount',0)
         if kind=='画像':

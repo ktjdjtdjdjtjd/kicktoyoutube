@@ -194,6 +194,26 @@ def set_thumbnail(creds, video_id, thumb_path):
     youtube.thumbnails().set(videoId=video_id, media_body=media).execute()
 
 
+def pick_new_thumb(new_dir, i, n):
+    """別で作った新しいサムネ (jingi_thumb/) の i 枚目。使えなければ (None, 理由)。
+    枠の数が投稿の本数と違う時は、中身と時刻がずれるので使わない。"""
+    try:
+        r = json.loads((Path(new_dir) / "result.json").read_text(encoding="utf-8"))
+        if r.get("n") != n:
+            return None, f"枠の数が違う ({r.get('n')} と {n})"
+        part = next((p for p in r["parts"] if p["i"] == i), None)
+        f = Path(new_dir) / f"{i}.jpg"
+        if not part:
+            return None, "この枠のサムネを作る前に止まった"
+        if not part.get("new"):
+            return None, part.get("why") or "作れなかった"
+        if f.stat().st_size > 2_000_000 or f.read_bytes()[:3] != b"\xff\xd8\xff":
+            return None, "画像が壊れている"
+        return f, ""
+    except Exception:
+        return None, ""
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("video")
@@ -201,6 +221,8 @@ def main():
     ap.add_argument("--config", default="config.json")
     ap.add_argument("--privacy", default="", help="config の privacy を上書き")
     ap.add_argument("--thumb", default="", help="サムネJPEG (あれば設定)")
+    ap.add_argument("--new-thumbs", default="",
+                    help="新しいサムネの置き場所 (ジンギスカンだけ)。使えない枠は --thumb に戻る")
     a = ap.parse_args()
     meta = json.loads(Path(a.meta).read_text(encoding="utf-8"))
     cfg = json.loads(Path(a.config).read_text(encoding="utf-8"))
@@ -221,6 +243,7 @@ def main():
     # 12h超はYouTubeが拒否するので、投稿前に分割する
     parts, total_s = split_for_upload(a.video)
     uploaded = []
+    thumbs_used = []
     for i, (pf, start_s) in enumerate(parts, 1):
         # 分割時のみ （n/N） を付ける。95字上限を超えないよう接尾辞の分だけ切り詰める
         ptitle = part_title(title, i, len(parts)) if len(parts) > 1 else title
@@ -231,12 +254,32 @@ def main():
         vid = resp.get("id")
         # IDが返っただけでは受理されていない。拒否(尺超過・重複等)をここで捕まえる
         wait_upload_accepted(creds, vid)
-        if a.thumb and Path(a.thumb).exists():
+        used = "none"
+        new_thumb, why = pick_new_thumb(a.new_thumbs, i, len(parts)) if a.new_thumbs else (None, "")
+        if new_thumb:
+            try:
+                set_thumbnail(creds, vid, new_thumb)
+                used = "new"
+                print("new thumbnail set", file=sys.stderr)
+            except Exception as e:
+                why = "YouTubeに付けられなかった"
+                print(f"new thumbnail failed, use the red one: {e}", file=sys.stderr)
+        if used == "none" and a.thumb and Path(a.thumb).exists():
             try:
                 set_thumbnail(creds, vid, a.thumb)
+                used = "red"
                 print("thumbnail set", file=sys.stderr)
             except Exception as e:
                 print(f"thumbnail skipped: {e}", file=sys.stderr)
+        if a.new_thumbs:
+            thumbs_used.append({"i": i, "n": len(parts), "thumb": used, "why": why,
+                                "url": f"https://www.youtube.com/watch?v={vid}"})
+            try:
+                Path(a.new_thumbs).mkdir(exist_ok=True)
+                (Path(a.new_thumbs) / "used.json").write_text(
+                    json.dumps({"parts": thumbs_used}, ensure_ascii=False), encoding="utf-8")
+            except Exception as e:
+                print(f"thumbnail record skipped: {e}", file=sys.stderr)
         uploaded.append({"id": vid, "url": f"https://www.youtube.com/watch?v={vid}",
                          "title": ptitle, "start_s": round(start_s, 3),
                          "duration_s": round(probe_duration(pf), 3)})

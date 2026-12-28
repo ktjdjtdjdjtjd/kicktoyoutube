@@ -1,0 +1,29 @@
+name: jingi_thumb_take
+description: 投稿の直前に、新しいサムネを受け取って jt/ に置く。待つのは wait 回 (30秒ずつ) まで。無ければ空のまま
+inputs:
+  switch: {default: "", description: "試し用。空なら main の jingi_thumb/switch を読む"}
+  artifact: {default: jingi-thumb, description: artifact の名前}
+  job: {default: jingi_thumb, description: 作っているジョブの名前}
+  wait: {default: "60", description: 待つ回数の上限}
+runs:
+  using: composite
+  steps:
+    - id: w
+      shell: bash
+      env: {GH_TOKEN: "${{ github.token }}", SW: "${{ inputs.switch }}", JOB: "${{ inputs.job }}", N: "${{ inputs.wait }}"}
+      run: |
+        mkdir -p jt; s=${SW:-$(timeout 60 bash jingi_thumb/switch.sh || true)}; echo "switch=$s"
+        [ "$s" = on ] || { echo '{"switch":"false"}' > jt/steps.json; exit 0; }
+        miss=0
+        for k in $(seq 1 "$N"); do
+          j=$(timeout 60 gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?per_page=100" --jq ".jobs[]|select(.name==\"$JOB\")|.status" || true)
+          echo "$k ${j:-見つからない}"
+          [ "$j" = completed ] && break
+          [ -n "$j" ] || miss=$((miss+1)); [ "$miss" -lt 5 ] || break
+          sleep 30
+        done
+        echo "get=true" >> "$GITHUB_OUTPUT"
+    - if: steps.w.outputs.get == 'true'
+      continue-on-error: true
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+      with: {name: "${{ inputs.artifact }}", path: jt}

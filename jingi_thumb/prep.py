@@ -21,14 +21,13 @@ def sample(cid,st,ofs):
     return sorted(seen.values())
 def main():
     a=argparse.ArgumentParser(); a.add_argument('--uuid',required=True); a.add_argument('--out',required=True); a.add_argument('--chatpack',default=''); a=a.parse_args(); o=Path(a.out); o.mkdir(parents=True,exist_ok=True); T0=time.time()
-    m=resolve_meta_any(SLUG,a.uuid); st=chat_fetch.parse_dt(m['start_time']); dur=float(m['duration_s']); jst=st+timedelta(hours=9); meta=dict(uuid=a.uuid,title=m['title'],duration_s=dur,date=jst.strftime('%Y-%m-%d'),start=str(m['start_time']))
+    cp=Path(a.chatpack or 'x'); dense=(cp/'chat.jsonl').exists(); step=10 if dense else 15
+    m=json.loads((cp/'meta.json').read_text(encoding='utf-8')) if dense else resolve_meta_any(SLUG,a.uuid)
+    if dense and (m.get('uuid')!=a.uuid or m.get('slug')!=SLUG): raise SystemExit('取ったコメントが別の配信の物')
     if not m.get('source'): raise SystemExit('元映像が無い')
-    step=10; cp=Path(a.chatpack or 'x'); dense=False
-    if (cp/'chat.jsonl').exists():
-        q=json.loads((cp/'meta.json').read_text(encoding='utf-8'))
-        if q.get('title')!=m['title'] or abs(float(q['duration_s'])-dur)>5: raise SystemExit('取ったコメントが別の配信の物')
-        chat=[(float(j['rel']),str(j['content'])) for j in map(json.loads,open(cp/'chat.jsonl',encoding='utf-8'))]; dense=True
-    else: step=15; chat=sample(m['channel_id'],st,range(0,int(dur),15))
+    st=chat_fetch.parse_dt(m['start_time']); dur=float(m['duration_s'])      # 日付は動画の題名と同じ物(plan.py の date)を使う
+    meta=dict(uuid=a.uuid,title=m['title'],duration_s=dur,date=m.get('date') or str(m['start_time'])[:10],start=str(m['start_time']),source=m['source'])
+    chat=[(float(j['rel']),str(j['content'])) for j in map(json.loads,open(cp/'chat.jsonl',encoding='utf-8'))] if dense else sample(m['channel_id'],st,range(0,int(dur),15))
     print('コメント',len(chat),'全部' if dense else '15秒ごとの抜き取り',round(time.time()-T0),'秒',flush=True)
     b=[0]*(int(dur//step)+1)
     for t,_ in chat:
