@@ -50,3 +50,31 @@ class Src:
             with ThreadPoolExecutor(6) as e: D=list(e.map(lambda x:s.get(x[2]).content,L))
             f=Path(d,'a.ts'); f.write_bytes(b''.join(D)); subprocess.run(['ffmpeg','-v','error','-y','-i',str(f),'-vn','-ac','1','-ar','16000',str(wav)],check=True)
         return L[0][0]
+    def pick(s,ts): return s.frames(ts)
+class SegSrc(Src):
+    """Kickから消えた配信。GitHubに90日残る、投稿の時に焼いた動画(コメント入り)から取る。seg_000.mp4 から順につながっている"""
+    note='4. 画面を流れる小さいコメントの字は、写っていてもよい。ただし、字が配信者の顔に重なっていないコマを先に選ぶ。'
+    def __init__(s,d,chat=()):
+        s.d=Path(d); F=sorted(s.d.glob('**/seg_*.mp4')); s.t=[0]; s.chat=sorted(chat); s.f=F
+        if not F or [int(f.stem.split('_')[1]) for f in F]!=list(range(len(F))): raise RuntimeError('残っている動画が揃っていない')
+        for f in F: s.t.append(s.t[-1]+float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(f)],capture_output=True,text=True,check=True).stdout))
+    def at(s,t): k=max(i for i,a in enumerate(s.t[:-1]) if a<=max(0,t)); return s.f[k],max(0,t)-s.t[k]
+    def frame(s,t):
+        f,z=s.at(t)
+        with tempfile.TemporaryDirectory() as d:
+            o=Path(d,'o.png'); subprocess.run(['ffmpeg','-v','error','-y','-ss',f'{z:.2f}','-i',str(f),'-frames:v','1','-vf','scale=1280:720',str(o)],check=False)
+            if o.exists(): return Image.open(o).convert('RGB').copy()
+        raise RuntimeError('コマを取れない')
+    def crowd(s,t): return sum(len(c) for r,c in s.chat if t-6<=r<=t+.2)
+    def pick(s,ts):
+        """決めた時刻の前後2秒で、流れている字が一番少ない所にずらす"""
+        return s.frames(sorted({min((round(t+k/2,1) for k in range(-4,5) if t+k/2>1),key=lambda x:(s.crowd(x),abs(x-t))) for t in ts}))
+    def audio(s,a,b,wav):
+        with tempfile.TemporaryDirectory() as d:
+            W=[]
+            for k,f in enumerate(s.f):
+                x,y=max(a,s.t[k]),min(b,s.t[k+1])
+                if y-x>.2: W.append(Path(d,f'{k}.wav')); subprocess.run(['ffmpeg','-v','error','-y','-ss',f'{x-s.t[k]:.2f}','-t',f'{y-x:.2f}','-i',str(f),'-vn','-ac','1','-ar','16000',str(W[-1])],check=True)
+            Path(d,'l').write_text(''.join(f"file '{w}'\n" for w in W)); subprocess.run(['ffmpeg','-v','error','-y','-f','concat','-safe','0','-i',str(Path(d,'l')),str(wav)],check=True)
+        return a
+def open_src(url,chat=()): return SegSrc(url[4:],chat) if url.startswith('seg:') else Src(url)

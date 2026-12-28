@@ -7,6 +7,7 @@ on:
       mode: {type: choice, options: [fail, real], default: fail, description: 確かめる物}
       uuid: {required: true, description: ジンギスカンの配信の uuid}
       chat_run: {default: "", description: "投稿の処理の run id (コメントを使い回す。空なら取り直す)"}
+      seg_run: {default: "", description: "Kickから消えた配信だけ。残っている動画 (seg-*) を持つ run id。chat_run も同じ番号を入れる"}
       parts: {default: "1", description: 投稿の本数}
       made_run: {default: "", description: "real で前に作った run id (作らずに、その結果で確かめだけやり直す)"}
       cap_each: {default: "8", description: "real の時の1枚あたりの上限 (円)"}
@@ -39,6 +40,11 @@ jobs:
       - if: inputs.chat_run != ''
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
         with: {name: chatpack, path: out, run-id: "${{ inputs.chat_run }}", github-token: "${{ github.token }}"}
+      - if: inputs.seg_run != ''
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with: {pattern: seg-*, path: segs, run-id: "${{ inputs.seg_run }}", github-token: "${{ github.token }}"}
+      - if: inputs.seg_run != ''
+        run: ls -lR segs | head; df -h / | tail -1; echo "JT_SEG=$PWD/segs" >> "$GITHUB_ENV"
       - uses: ./.github/actions/jingi_thumb
         with:
           uuid: ${{ matrix.c.uuid || inputs.uuid }}

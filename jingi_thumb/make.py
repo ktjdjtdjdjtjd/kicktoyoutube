@@ -48,7 +48,7 @@ def inset(mo,src,F,show,must,mmdd):
 def make(w,pt,must,s,p,F,sh,src,mo,out,S,mmdd,col,W,log):
     """1つの場面と1つの言葉で、コマを選んで組む。出来なければ None"""
     big,pl=scene.txt(w['big']),scene.txt(w['plate'])
-    r=text(mo,[{"text":frames.PICK.format(words=pl+' '+big,want=s['want_in_frame'],must=must or 'なし')},frames.jpg(sh)],frames.PICK_S,'コマ選び'); W(f"5_コマ_候補{s['peak']}.json",dict(r,words=big,times=[x[0] for x in F]))
+    r=text(mo,[{"text":frames.PICK.format(words=pl+' '+big,want=s['want_in_frame'],must=must or 'なし')+getattr(src,'note','')},frames.jpg(sh)],frames.PICK_S,'コマ選び'); W(f"5_コマ_候補{s['peak']}.json",dict(r,words=big,times=[x[0] for x in F]))
     ins=None; tried=False
     for f in [x for x in r['picks'][:4] if 1<=x<=len(F)]:
         t,im=F[f-1]; det=lambda im:text(mo,[{"text":frames.DET.format(must=must or 'なし')},frames.jpg(im)],frames.DET_S,'顔の位置'); g=det(im); log.append(dict(コマ=t,**g))
@@ -86,7 +86,7 @@ def one(d,k,used,src,mo,out,col):
             if s['peak'] in dead: continue
             dead.add(s['peak']); p=ps[s['peak']-1]
             T=frames.times(p,n=24,center=sec(s['time']))
-            F=[(t,im) for t,im in src.frames(T) if frames.usable(frames.score(im))]
+            F=[(t,im) for t,im in src.pick(T) if frames.usable(frames.score(im))]
             if not F: log.append(f"候補{s['peak']}: 明るさとぶれで全部外れた"); continue
             sh=frames.sheet([x[1] for x in F]); sh.save(out/f"4_一覧_候補{s['peak']}.jpg",quality=85); M=lambda w:'' if w['must_show'].strip() in ('なし','無し') else w['must_show'].strip()
             for w,pt in C[:1]+[c for c in C[1:] if not M(c[0])][:1]:      # 1番の言葉の物が写っていなければ、物が要らない言葉に替える
@@ -100,13 +100,13 @@ def trace(log):
         elif isinstance(x,str): print('  ',x[:120],flush=True)
 def main():
     a=argparse.ArgumentParser(); a.add_argument('--prep',required=True); a.add_argument('--out',required=True); a.add_argument('--cap-each',type=float,default=12); a=a.parse_args()
-    from source import Src
+    from source import open_src
     O=Path(a.out); O.mkdir(parents=True,exist_ok=True); d=json.loads(Path(a.prep,'prep.json').read_text(encoding='utf-8')); m=d['meta']; N=len(d['slots'])
     mo=Money(Path('jt_work_cost.json'),a.cap_each*N); R=dict(uuid=m['uuid'],title=m['title'],date=m['date'],n=N,parts=[]); used=[]; src=None; stop=''
     for k,S in enumerate(d['slots']):
         w=Path('jt_work',str(S['i'])); w.mkdir(parents=True,exist_ok=True); r=dict(why=stop); b=mo.total()
         if not stop:
-            try: src=src or Src(m['source']); r=one(d,k,used,src,mo,w,int(m['date'][-2:])%4)
+            try: src=src or open_src(m['source'],d['chat']); r=one(d,k,used,src,mo,w,int(m['date'][-2:])%4)
             except Over: stop='料金の上限'; r=dict(why=stop)
             except Refused as e: stop='AIに送れない '+' '.join(str(e).split()[1:3]); r=dict(why=stop)
             except Exception as e: r=dict(why='途中で失敗 '+type(e).__name__); traceback.print_exc()
