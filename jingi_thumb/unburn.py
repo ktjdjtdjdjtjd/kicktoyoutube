@@ -98,7 +98,7 @@ class Unburn:
                         if e>thr: continue
                         yy,xx=np.nonzero(l); Y,X=yy+y+dy,xx+x+dx; z_=(Y>=0)&(Y<s.h)&(X>=0)&(X<s.w); yy,xx,Y,X=yy[z_],xx[z_],Y[z_],X[z_]; ok=~mk[k][Y,X]
                         o[yy[ok]+y,xx[ok]+x]=V[k][Y[ok],X[ok]]; l[yy[ok],xx[ok]]=False
-                        if thr>11: bad[yy[ok]+y,xx[ok]+x]=True
+                        if e>8: bad[yy[ok]+y,xx[ok]+x]=True
         bad|=left
         if left.any():
             x=o.astype(np.float32); w=(~left).astype(np.float32)
