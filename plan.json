@@ -1,138 +1,28 @@
 {
- "mode": "swap",
- "anytime": true,
+ "mode": "check",
+ "anytime": false,
  "targets": [
   {
-   "uuid": "01a2ac00-a0a0-7e24-9547-fa417773e764",
+   "uuid": "01a2b58c-8170-75c6-84d7-a1647fc68162",
    "i": 1,
    "n": 1,
-   "id": "yul2oHs4y2E",
-   "title": "12月25日...今年も1人クリスマスです！",
-   "date": "2026-12-25",
-   "skip": "",
-   "privacy": "public",
-   "now_new": 77.4
-  },
-  {
-   "uuid": "01a2a6a3-0800-787b-a4a5-4f48fa7bb0e7",
-   "i": 1,
-   "n": 1,
-   "id": "uYGeo1EuL-0",
-   "title": "鼻血で緊急搬送されました。。最悪なクリスマスイブです！",
-   "date": "2026-12-24",
-   "skip": "",
-   "privacy": "public",
-   "now_new": 87.5
-  },
-  {
-   "uuid": "01a2920b-fd48-77ea-8cc3-aa1c774a7ad5",
-   "i": 1,
-   "n": 1,
-   "id": "KYEsXpfe6yY",
-   "title": "競馬で大勝ちしたので、1人祝賀会！",
-   "date": "2026-12-20",
+   "id": "UrCvP5TRaWI",
+   "title": "【有馬記念】生牡蠣のせいで体調が悪い！",
+   "date": "2026-12-27",
    "skip": "",
    "privacy": "public",
    "now_new": 73.4
   },
   {
-   "uuid": "01a28dfb-0118-7067-8dd1-bf03db1df149",
+   "uuid": "01a2b73f-51f0-7038-a045-c8b1ce81232c",
    "i": 1,
    "n": 1,
-   "id": "ZO6vSNw4ocM",
-   "title": "【IQ62の挑戦】閉店までにボーリング150スコア行くまで終わらない！",
-   "date": "2026-12-19",
+   "id": "m688ygz_X7I",
+   "title": "【有馬記念】生牡蠣のせいで体調が悪い！",
+   "date": "2026-12-27",
    "skip": "",
    "privacy": "public",
-   "now_new": 69.6
-  },
-  {
-   "uuid": "01a28420-c5b0-7240-8f24-88d8c08c9e1c",
-   "i": 1,
-   "n": 1,
-   "id": "mpCu9AaaaZ8",
-   "title": "【大食い企画チーム】2位になりました。1人打ち上げ開催！",
-   "date": "2026-12-17",
-   "skip": "",
-   "privacy": "public",
-   "now_new": 50.0
-  },
-  {
-   "uuid": "01a27e73-20e0-7dbd-9066-95e1c618fbbb",
-   "i": 1,
-   "n": 1,
-   "id": "MvInVkPBGfY",
-   "title": "バリウムの影響で3回お漏らししてしまった。。。",
-   "date": "2026-12-16",
-   "skip": "",
-   "privacy": "public",
-   "now_new": 98.2
-  },
-  {
-   "uuid": "01a27849-8998-7238-a7fd-d8821ec4cee7",
-   "i": 1,
-   "n": 2,
-   "id": "vDaTwIedAIM",
-   "title": "最後の晩餐！明日は、健康診断日。",
-   "date": "2026-12-15",
-   "skip": "",
-   "privacy": "public",
-   "now_new": 91.1
-  },
-  {
-   "uuid": "01a27849-8998-7238-a7fd-d8821ec4cee7",
-   "i": 2,
-   "n": 2,
-   "id": "BbgkaO0FmVw",
-   "title": "最後の晩餐！明日は、健康診断日。",
-   "date": "2026-12-15",
-   "skip": "",
-   "privacy": "public",
-   "now_new": 85.7
-  },
-  {
-   "uuid": "01a273ef-3410-7356-9778-0c5ec82502a4",
-   "i": 1,
-   "n": 2,
-   "id": "QIaewCHJky8",
-   "title": "東京に着いた。明日は、健康診断日！",
-   "date": "2026-12-14",
-   "skip": "",
-   "privacy": "public",
-   "now_new": 76.2
-  },
-  {
-   "uuid": "01a273ef-3410-7356-9778-0c5ec82502a4",
-   "i": 2,
-   "n": 2,
-   "id": "PiyidmjZv6s",
-   "title": "東京に着いた。明日は、健康診断日！",
-   "date": "2026-12-14",
-   "skip": "",
-   "privacy": "public",
-   "now_new": 77.7
-  },
-  {
-   "uuid": "01a268d6-9ca8-7f32-9abc-15de397f9672",
-   "i": 1,
-   "n": 1,
-   "id": "rbI3UclSFtc",
-   "title": "17日の大食い選手権に向けての予行練習！",
-   "date": "2026-12-12",
-   "skip": "",
-   "privacy": "public",
-   "now_new": 95.2
-  },
-  {
-   "uuid": "b1f674a3-1e6e-4048-a593-9721bb26b636",
-   "i": 1,
-   "n": 1,
-   "id": "2rTDFjUx6NI",
-   "title": "【理容室】1ヶ月振りにパンチパーマを手入れしてもらう！",
-   "date": "2026-12-10",
-   "skip": "",
-   "privacy": "public",
-   "now_new": 69.4
+   "now_new": 72.0
   }
  ],
  "skipped": []
