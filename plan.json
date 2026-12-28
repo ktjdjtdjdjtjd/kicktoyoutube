@@ -3,136 +3,37 @@
  "anytime": false,
  "targets": [
   {
-   "uuid": "ddedadb8-a885-4416-bfc1-37b032b30851",
+   "uuid": "b5e595ab-d294-4480-bb84-084abd4cc188",
    "i": 1,
    "n": 1,
-   "id": "Sizy4dhieQg",
-   "title": "1ヶ月振りの東京にきた！",
-   "date": "2026-10-08",
+   "id": "Oulaign5GRc",
+   "title": "【本当の最終回】近藤農園の後始末。任務を終わらせる！",
+   "date": "2026-10-20",
    "skip": "",
    "privacy": "public",
-   "now_new": 61.9
+   "now_new": 67.6
   },
   {
-   "uuid": "abf0d4b4-8a7a-487b-9969-0ff91a8c92e0",
+   "uuid": "e49e3996-4b9b-4c8d-894f-60fdaf5ba36e",
    "i": 1,
    "n": 1,
-   "id": "DoMSMMDcf28",
-   "title": "【朝活】山手線一周無事終わりました。",
-   "date": "2026-10-10",
+   "id": "YOADC6pcp2c",
+   "title": "不正アクセスにより個人情報が流出したかも。。",
+   "date": "2026-11-20",
    "skip": "",
    "privacy": "public",
-   "now_new": 77.0
+   "now_new": 73.4
   },
   {
-   "uuid": "536499bf-100f-4271-9f96-47226cf9058c",
+   "uuid": "6f1bd2f4-9eb9-4dd1-abbd-5d10ebcce701",
    "i": 1,
    "n": 1,
-   "id": "J7pKdGaZPtc",
-   "title": "iPhone18が届いた。人が信用できなくなってます！",
-   "date": "2026-10-15",
+   "id": "EzjNTKCzyu0",
+   "title": "【最終章】105kg超えの男が札幌の地下鉄14ヶ所・制覇するまで終われません！【東豊線】",
+   "date": "2026-11-25",
    "skip": "",
    "privacy": "public",
-   "now_new": 66.4
-  },
-  {
-   "uuid": "e7cbad12-58f7-417d-a848-ce02213965dd",
-   "i": 1,
-   "n": 1,
-   "id": "9JTxG3WaOHk",
-   "title": "【最終回】近藤農園の後始末する！",
-   "date": "2026-10-18",
-   "skip": "",
-   "privacy": "public",
-   "now_new": 80.0
-  },
-  {
-   "uuid": "34c574e2-afd6-4aef-95b2-1d1501d45667",
-   "i": 1,
-   "n": 1,
-   "id": "f3514IjDIbU",
-   "title": "【外配信】函館朝市場に行く。最後の締めくくり！",
-   "date": "2026-10-25",
-   "skip": "",
-   "privacy": "public",
-   "now_new": 95.4
-  },
-  {
-   "uuid": "cd3efc77-70a6-468f-a786-45404202dc23",
-   "i": 1,
-   "n": 1,
-   "id": "2_24cDJ5iEs",
-   "title": "【体力歩行編】100kg超えの男が札幌の地下鉄16ケ所・制覇するまで終われません！",
-   "date": "2026-10-27",
-   "skip": "",
-   "privacy": "public",
-   "now_new": 86.0
-  },
-  {
-   "uuid": "0b1c8741-1299-450c-bb68-f49331a86e2b",
-   "i": 1,
-   "n": 1,
-   "id": "Z0Lhl5WFizU",
-   "title": "【理容室】パンチパーマにしてもらう。遅刻厳禁！",
-   "date": "2026-11-04",
-   "skip": "",
-   "privacy": "public",
-   "now_new": 68.1
-  },
-  {
-   "uuid": "7f0c0135-0a00-4856-a6c4-62a2e3d2eef4",
-   "i": 1,
-   "n": 1,
-   "id": "1QFKWtqXHWI",
-   "title": "東京に着いたが、泊まる場所が無く野宿になるかかも。。。",
-   "date": "2026-11-06",
-   "skip": "",
-   "privacy": "public",
-   "now_new": 99.8
-  },
-  {
-   "uuid": "4b7bd603-909d-4b83-be3f-52814766e07c",
-   "i": 1,
-   "n": 1,
-   "id": "xln7PHn8kZo",
-   "title": "キッカーズ3軍ドリームサミットの反省会！",
-   "date": "2026-11-07",
-   "skip": "",
-   "privacy": "public",
-   "now_new": 76.1
-  },
-  {
-   "uuid": "35f7b047-c114-4480-b126-bbe7fab37d8a",
-   "i": 1,
-   "n": 1,
-   "id": "9l4HmsTj35g",
-   "title": "初めてのテマキ村に行く！",
-   "date": "2026-11-08",
-   "skip": "",
-   "privacy": "public",
-   "now_new": 94.5
-  },
-  {
-   "uuid": "4adb81cf-329a-42ae-9ff3-18536cd11fca",
-   "i": 1,
-   "n": 1,
-   "id": "I_-F3dhsNwc",
-   "title": "彼女オーディション延期。。死活問題！",
-   "date": "2026-11-16",
-   "skip": "",
-   "privacy": "public",
-   "now_new": 77.1
-  },
-  {
-   "uuid": "374d027a-609b-4407-b0f3-6e5491163766",
-   "i": 1,
-   "n": 1,
-   "id": "GQTuZBV9nsQ",
-   "title": "キッカーズ2軍崩壊の危機。病院に行ってきた！",
-   "date": "2026-11-17",
-   "skip": "",
-   "privacy": "public",
-   "now_new": 81.7
+   "now_new": 72.2
   }
  ],
  "skipped": []
