@@ -6,7 +6,7 @@ from PIL import Image
 class Src:
     def __init__(s,url):
         import kick_api
-        s.s=kick_api.session(); s.base=url.rsplit('/',1)[0]; m=s.get(url).text; L=m.splitlines(); V=[]
+        s.s=kick_api.session(); s.c={}; s.base=url.rsplit('/',1)[0]; m=s.get(url).text; L=m.splitlines(); V=[]
         for i,l in enumerate(L):
             if l.strip().endswith('.m3u8') and not l.startswith('#'):
                 h=0
@@ -31,7 +31,10 @@ class Src:
     def frame(s,t):
         a,q,u=next((x for x in reversed(s.hi) if x[0]<=t),s.hi[0])
         with tempfile.TemporaryDirectory() as d:
-            f=Path(d,'a.ts'); f.write_bytes(s.get(u).content); o=Path(d,'o.png')
+            f=Path(d,'a.ts'); 
+            b=s.c.get(u) or s.get(u).content; s.c[u]=b              # 前後のコマは同じ部品にあるので、取り直さない
+            if len(s.c)>40: s.c.pop(next(iter(s.c)),None)
+            f.write_bytes(b); o=Path(d,'o.png')
             for z in (min(t-a,max(0,q-.6)),0):
                 subprocess.run(['ffmpeg','-v','error','-y','-i',str(f),'-ss',f'{z:.2f}','-frames:v','1','-vf','scale=1280:720',str(o)],check=False)
                 if o.exists(): return Image.open(o).convert('RGB').copy()
