@@ -18,3 +18,12 @@ Actions の `jingi_thumb_swap`。画像は `jingi-thumb-swap` ブランチの `r
 - 用意が無い動画は今のサムネのまま。結果は同じブランチの README.md と log.json
 
 朝に1回だけ動かす時は `jingi_thumb_swap_morning` を前の夜に動かしておく。`at` の時刻まで待ってから付け替え、残りが出たら30分後にもう1回だけ動く。やめる時はその実行を Cancel する。くり返しはしない。
+
+## Kickから消えた過去の配信
+
+Actions の `jingi_thumb_old`（`items` に `uuid:投稿の処理のrun id`）。GitHubに90日残る投稿済みの動画 (`seg-*`) から作る。YouTubeには触らない。
+
+- `repack.py` 3日で消えるコメント一式を、`seg-*` の中のコメントから作り直す（絵文字の名前は `emote_names.json` で番号に戻す）
+- `unburn.py` 焼き込まれた流れるコメントを、前後のコマの同じ場所を使って消す。顔に消し跡が残るコマは使わない
+- 出来た画像は `jingi-thumbs-test` ブランチの `old/<uuid>/`。**1枚ずつ見てから** `ready/` に移して `jingi_thumb_swap` で付ける
+- ふだんの投稿 (`process.yml`) は `JT_SEG` が無いので、前と同じ動き

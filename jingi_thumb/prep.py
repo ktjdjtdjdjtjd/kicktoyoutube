@@ -1,13 +1,13 @@
 """料金のかからない準備: コメント、盛り上がりの山、その前後の文字起こし。鍵は使わない
  python prep.py --uuid U --out prep/0 [--chatpack out]"""
-import argparse,json,re,sys,time
+import argparse,json,os,re,sys,time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from pathlib import Path
 import kick_api,chat_fetch
 from plan import resolve_meta_any
 import slots
-from source import Src
+from source import open_src
 SLUG='zingisukan2525'
 def sample(cid,st,ofs):
     """決めた時刻から約5秒ずつのコメント"""
@@ -24,6 +24,7 @@ def main():
     cp=Path(a.chatpack or 'x'); dense=(cp/'chat.jsonl').exists(); step=10 if dense else 15
     m=json.loads((cp/'meta.json').read_text(encoding='utf-8')) if dense else resolve_meta_any(SLUG,a.uuid)
     if dense and (m.get('uuid')!=a.uuid or m.get('slug')!=SLUG): raise SystemExit('取ったコメントが別の配信の物')
+    if dense and os.environ.get('JT_SEG'): m['source']='seg:'+os.environ['JT_SEG']      # Kickから消えた配信だけ。コメントは投稿の時に取った物
     if not m.get('source'): raise SystemExit('元映像が無い')
     st=chat_fetch.parse_dt(m['start_time']); dur=float(m['duration_s'])      # 日付は動画の題名と同じ物(plan.py の date)を使う
     meta=dict(uuid=a.uuid,title=m['title'],duration_s=dur,date=m.get('date') or str(m['start_time'])[:10],start=str(m['start_time']),source=m['source'])
@@ -38,7 +39,7 @@ def main():
             for p in ps: p['rate']=round(p['rate']*3,2); chat+=sample(m['channel_id'],st,range(int(p['start']),int(p['end']),5))
         chat=sorted(set(chat))
     keep=[(round(t,1),re.sub(r'\[emote:\d+:[^\]]*\]','',c).strip()) for t,c in chat if any(p['start']-10<=t<=p['end']+10 for ps in P for p in ps)]
-    src=Src(m['source']); from faster_whisper import WhisperModel; w=WhisperModel('small',device='cpu',compute_type='int8'); tr=[]
+    src=open_src(m['source']); from faster_whisper import WhisperModel; w=WhisperModel('small',device='cpu',compute_type='int8'); tr=[]
     try: from chapters import load_glossary; hint='、'.join(load_glossary()[0])[:200]
     except Exception as e: print('用語集なし',repr(e)[:80]); hint=None
     for p in sorted((p for ps in P for p in ps),key=lambda p:p['start']):
