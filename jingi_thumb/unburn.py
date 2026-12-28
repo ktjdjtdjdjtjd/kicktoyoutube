@@ -70,7 +70,7 @@ class Unburn:
         M=np.zeros((s.h,s.w),bool)
         for y,v,m,_ in L:
             o=int(round((t-a)*v)); P=m[:,o:o+s.w]; h=min(P.shape[0],s.h-y); M[y:y+h,:P.shape[1]]|=P[:h]>0
-        k=5; return np.asarray(Image.fromarray((M*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(k)))>0
+        k=7; return np.asarray(Image.fromarray((M*255).astype(np.uint8)).filter(ImageFilter.MaxFilter(k)))>0
     def clean(s,f,z,t):
         """動画 f の z 秒(配信の t 秒)のコマ。戻り: (字を消した絵, 字が隠していた割合, 位置の合い具合, きれいに埋められなかった所)"""
         z0=max(0,z-HALF/FPS); V=s.grab(f,z0,2*HALF+1); c=min(len(V)-1,round((z-z0)*FPS)); t0=t-(z-z0)
