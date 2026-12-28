@@ -42,7 +42,7 @@ def cand(k,p,chat,tr,pad=60):
 def build(meta,slot,ps,chat,tr,used=()):
     return PROMPT.format(title=meta['title'],date=meta['date'],mark=slot['mark'] or '分かれていない',n=slot['n'],i=slot['i'],s=hms(slot['start']),e=hms(slot['end']),
         used='、'.join(used) or 'なし',mb=MAXBIG,mp=MAXPLATE,mn=MAXNOTE,cands='\n\n'.join(cand(k+1,p,chat,tr) for k,p in enumerate(ps)))
-def body(prompt): return {"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"temperature":0.3,"responseMimeType":"application/json","responseSchema":SCHEMA}}
+def body(prompt): return {"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"responseMimeType":"application/json","responseSchema":SCHEMA}}
 BAD=re.compile(r'https?:|[<>{}]|[A-Za-z0-9._%+-]+@')
 def check(r,ps,slot,used=(),src=''):
     """返事の検査。直す所を文で返す(空なら合格)。2回直しても合格しなければ、題名の言葉で組む"""

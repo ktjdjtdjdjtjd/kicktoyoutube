@@ -96,7 +96,7 @@ jobs:
           github-token: ${{ github.token }}
       - name: Make thumbnails
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_IMAGE_KEY }}   # サムネ専用の鍵
           JT_FONTS: jtfonts
           ONLY: ${{ inputs.only }}
           CAP: ${{ inputs.cap_yen }}
