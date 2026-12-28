@@ -88,7 +88,7 @@ def one(d,k,used,src,mo,out,col):
             if s['peak'] in dead: continue
             dead.add(s['peak']); p=ps[s['peak']-1]
             T=frames.times(p,n=24,center=sec(s['time']))
-            F=[(t,im) for t,im in src.pick(T) if frames.usable(frames.score(im)) and src.spoil(t)<=.06]
+            F=[(t,im) for t,im in src.pick(T) if frames.usable(frames.score(im)) and src.spoil(t)<=.12]
             if not F: log.append(f"候補{s['peak']}: 明るさとぶれで全部外れた"); continue
             sh=frames.sheet([x[1] for x in F]); sh.save(out/f"4_一覧_候補{s['peak']}.jpg",quality=85); M=lambda w:'' if w['must_show'].strip() in ('なし','無し') else w['must_show'].strip()
             for w,pt in C[:1]+[c for c in C[1:] if not M(c[0])][:1]:      # 1番の言葉の物が写っていなければ、物が要らない言葉に替える
