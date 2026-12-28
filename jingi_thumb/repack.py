@@ -6,14 +6,16 @@ from pathlib import Path
 import emotes
 HERE=Path(__file__).parent
 def namer(N):
-    """名前だけになった絵文字を [emote:番号:名前] に戻す関数。短い名前は、ほかの英数字とつながっていない時だけ"""
+    """名前だけになった絵文字を [emote:番号:名前] に戻す関数。短い名前 (7字まで) は、ほかの英数字とつながっていない時だけ"""
+    long=re.compile('|'.join(map(re.escape,sorted((n for n in N if len(n)>7),key=lambda n:(-len(n),n)))))
     rx=re.compile('(?:'+'|'.join(map(re.escape,sorted(N,key=lambda n:(-len(n),n))))+')+'); one=re.compile('|'.join(map(re.escape,sorted(N,key=lambda n:(-len(n),n)))))
     w=lambda c:c.isascii() and c.isalnum()
+    mark=lambda k:f'[emote:{N[k.group(0)]}:{k.group(0)}]'
     def f(s):
         def g(m):
             a,b=m.span()
-            if (a and w(s[a-1])) or (b<len(s) and w(s[b])): return m.group(0)
-            return one.sub(lambda k:f'[emote:{N[k.group(0)]}:{k.group(0)}]',m.group(0))
+            if (a and w(s[a-1])) or (b<len(s) and w(s[b])): return long.sub(mark,m.group(0))
+            return one.sub(mark,m.group(0))
         return rx.sub(g,s)
     return f
 def load(segs,uuid,N):
