@@ -48,7 +48,7 @@ def inset(mo,src,F,show,must,mmdd):
 def make(w,pt,must,s,p,F,sh,src,mo,out,S,mmdd,col,W,log):
     """1つの場面と1つの言葉で、コマを選んで組む。出来なければ None"""
     big,pl=scene.txt(w['big']),scene.txt(w['plate'])
-    r=text(mo,[{"text":frames.PICK.format(words=pl+' '+big,want=s['want_in_frame'],must=must or 'なし')+getattr(src,'note','')},frames.jpg(sh)],frames.PICK_S,'コマ選び'); W(f"5_コマ_候補{s['peak']}.json",dict(r,words=big,times=[x[0] for x in F]))
+    r=text(mo,[{"text":frames.PICK.format(words=pl+' '+big,want=s['want_in_frame'],must=must or 'なし')},frames.jpg(sh)],frames.PICK_S,'コマ選び'); W(f"5_コマ_候補{s['peak']}.json",dict(r,words=big,times=[x[0] for x in F]))
     ins=None; tried=False
     for f in [x for x in r['picks'][:4] if 1<=x<=len(F)]:
         t,im=F[f-1]; det=lambda im:text(mo,[{"text":frames.DET.format(must=must or 'なし')},frames.jpg(im)],frames.DET_S,'顔の位置'); g=det(im); log.append(dict(コマ=t,**g))

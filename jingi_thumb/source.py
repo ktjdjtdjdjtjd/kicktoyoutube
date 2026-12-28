@@ -1,5 +1,5 @@
 """Kickの元映像から、要る所だけを取る。配信全体はダウンロードしない"""
-import subprocess,tempfile
+import subprocess,tempfile,threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image
@@ -52,19 +52,19 @@ class Src:
         return L[0][0]
     def pick(s,ts): return s.frames(ts)
 class SegSrc(Src):
+    lock=threading.Lock()
     """Kickから消えた配信。GitHubに90日残る、投稿の時に焼いた動画(コメント入り)から取る。seg_000.mp4 から順につながっている"""
-    note='4. 画面を流れる小さいコメントの字は、写っていてもよい。ただし、字が配信者の顔に重なっていないコマを先に選ぶ。'
     def __init__(s,d,chat=()):
-        s.d=Path(d); F=sorted(s.d.glob('**/seg_*.mp4')); s.t=[0]; s.chat=sorted(chat); s.f=F
+        s.d=Path(d); F=sorted(s.d.glob('**/seg_*.mp4')); s.t=[0]; s.chat=sorted(chat); s.f=F; s.u=None
         if not F or [int(f.stem.split('_')[1]) for f in F]!=list(range(len(F))): raise RuntimeError('残っている動画が揃っていない')
         for f in F: s.t.append(s.t[-1]+float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',str(f)],capture_output=True,text=True,check=True).stdout))
     def at(s,t): k=max(i for i,a in enumerate(s.t[:-1]) if a<=max(0,t)); return s.f[k],max(0,t)-s.t[k]
     def frame(s,t):
-        f,z=s.at(t)
-        with tempfile.TemporaryDirectory() as d:
-            o=Path(d,'o.png'); subprocess.run(['ffmpeg','-v','error','-y','-ss',f'{z:.2f}','-i',str(f),'-frames:v','1','-vf','scale=1280:720',str(o)],check=False)
-            if o.exists(): return Image.open(o).convert('RGB').copy()
-        raise RuntimeError('コマを取れない')
+        """流れるコメントを消したコマ。字の位置が合わなければ使わない"""
+        import json,unburn
+        f,z=s.at(t); m=json.loads(Path('out/meta.json').read_text(encoding='utf-8'))
+        with s.lock: s.u=s.u or unburn.Unburn(s.f[0],'out/chat.jsonl','out/emotes','fonts/BIZUDPGothic-Regular.ttf','fonts/NotoColorEmoji.ttf',json.loads(Path('config.json').read_text(encoding='utf-8')),m['uuid'])
+        im,cov,q=s.u.clean(f,z,t); print('コマ',round(t,1),'字の割合',round(cov,2),'合い',q,flush=True); return im
     def crowd(s,t): return sum(len(c) for r,c in s.chat if t-6<=r<=t+.2)
     def pick(s,ts):
         """決めた時刻の前後2秒で、流れている字が一番少ない所にずらす"""
