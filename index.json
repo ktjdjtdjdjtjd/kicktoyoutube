@@ -4,17 +4,33 @@
    "date": "2026-12-16",
    "title": "バリウムの影響で3回お漏らししてしまった。。。",
    "uuid": "01a27e73-20e0-7dbd-9066-95e1c618fbbb",
-   "i": 1,
-   "n": 1,
+   "i": 2,
+   "n": 2,
    "thumb": "red",
-   "why": "新しいサムネが届かなかった",
+   "why": "この枠のサムネを作る前に止まった",
+   "plate": "",
+   "big": "",
+   "scene": "",
+   "yen": 0,
+   "url": "https://www.youtube.com/watch?v=TEST2",
+   "run": "https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/52270745642",
+   "image": "2026-12-16_01a27e73/2_red.jpg"
+  },
+  {
+   "date": "2026-12-16",
+   "title": "バリウムの影響で3回お漏らししてしまった。。。",
+   "uuid": "01a27e73-20e0-7dbd-9066-95e1c618fbbb",
+   "i": 1,
+   "n": 2,
+   "thumb": "new",
+   "why": "",
    "plate": "",
    "big": "",
    "scene": "",
    "yen": 0,
    "url": "https://www.youtube.com/watch?v=TEST1",
-   "run": "https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/52266362647",
-   "image": "2026-12-16_01a27e73/1_red.jpg"
+   "run": "https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/52270745642",
+   "image": "2026-12-16_01a27e73/1_new.jpg"
   }
  ]
 }
