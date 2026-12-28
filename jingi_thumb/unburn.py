@@ -13,14 +13,14 @@ def blur(g,r):
     return g
 def move(a,b,ma,mb,R,st,c=(0,0),need=60):
     """b を (dy,dx) ずらすと a に一番合う量。字の無い画素だけで比べる"""
-    H,W=a.shape; best=(1e9,c)
+    H,W=a.shape; best=(1e9,c)                                         # 二乗で比べ、輪郭のずれを重く見る
     for dy in range(c[0]-R,c[0]+R+1):
         for dx in range(c[1]-R,c[1]+R+1):
             y0,y1,x0,x1=max(0,-dy),min(H,b.shape[0]-dy),max(0,-dx),min(W,b.shape[1]-dx)
             if y1-y0<8 or x1-x0<8: continue
             u=~(ma[y0:y1:st,x0:x1:st]|mb[y0+dy:y1+dy:st,x0+dx:x1+dx:st]); n=u.sum()
             if n<need: continue
-            e=float((np.abs(a[y0:y1:st,x0:x1:st]-b[y0+dy:y1+dy:st,x0+dx:x1+dx:st])*u).sum()/n)+.02*(abs(dy-c[0])+abs(dx-c[1]))
+            z=(a[y0:y1:st,x0:x1:st]-b[y0+dy:y1+dy:st,x0+dx:x1+dx:st])*u; e=float(np.sqrt((z*z).sum()/n))+.02*(abs(dy-c[0])+abs(dx-c[1]))
             if e<best[0]: best=(e,(dy,dx))
     return best
 class Unburn:
@@ -80,9 +80,9 @@ class Unburn:
         elif any(rel<=t+3 and rel>=t-4 for rel,*_ in s.placed): raise RuntimeError('流れる字の位置が合わない')
         else: return Image.fromarray(V[c]),0.,0.,np.zeros((s.h,s.w),bool)                       # 字が無い所
         a=t0+d-.05; L=s.lanes(a,t0+d+len(V)/FPS+.05); m=s.mask(L,a,t0+d+c/FPS); o=V[c].copy(); left=m.copy()
-        g0=V[c].astype(np.float32).mean(2); T=64; E=round(T*.4)
+        g0=V[c].astype(np.float32).mean(2); T=48; E=16
         C={}; K=sorted((k for k in range(len(V)) if abs(k-c)<=18 or (k-c)%3==0),key=lambda k:abs(k-c))[1:]; mk={}; gk={}; G={}; bad=np.zeros((s.h,s.w),bool)
-        for thr in (4,9,18):                                               # よく合うコマから先に使う。合わないコマは使わない
+        for thr in (5,11,18):                                               # よく合うコマから先に使う。合わないコマは使わない
             for k in K:                                                    # 近いコマから順に。手ぶれと顔の動きは、升目ごとに位置を合わせる
                 if not left.any(): break
                 if k not in mk:
@@ -96,7 +96,7 @@ class Unburn:
                         if e>thr: continue
                         yy,xx=np.nonzero(l); Y,X=yy+y+dy,xx+x+dx; z_=(Y>=0)&(Y<s.h)&(X>=0)&(X<s.w); yy,xx,Y,X=yy[z_],xx[z_],Y[z_],X[z_]; ok=~mk[k][Y,X]
                         o[yy[ok]+y,xx[ok]+x]=V[k][Y[ok],X[ok]]; l[yy[ok],xx[ok]]=False
-                        if thr>9: bad[yy[ok]+y,xx[ok]+x]=True
+                        if thr>11: bad[yy[ok]+y,xx[ok]+x]=True
         bad|=left
         if left.any():
             x=o.astype(np.float32); w=(~left).astype(np.float32)
