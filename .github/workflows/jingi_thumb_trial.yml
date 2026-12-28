@@ -1,0 +1,132 @@
+name: jingi_thumb_trial
+# ジンギスカンの新しいサムネの試作 (手動でだけ動く)。YouTubeの鍵は渡さず、公開中のサムネ・自動投稿・state には触らない。
+# pay=false は準備だけ (料金なし)。pay=true で Gemini と画像AIに送る。合計が cap_yen を超える前に止まる。
+on:
+  workflow_dispatch:
+    inputs:
+      pay:
+        description: "Geminiと画像AIに送る (料金がかかる)"
+        type: boolean
+        default: false
+      prep_run:
+        description: "準備を済ませた run id (空=準備からやる)"
+        default: ""
+      only:
+        description: "作る配信の番号 (例 0,3 / 空=全部)"
+        default: ""
+      cap_yen:
+        description: "これまでの分も入れた合計の上限(円)。150より上にはならない"
+        default: "150"
+      spent_yen:
+        description: "これまでに使った円"
+        default: "0"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: jingi-thumb-trial
+  cancel-in-progress: false
+
+jobs:
+  prep:
+    if: ${{ inputs.prep_run == '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {i: 0, uuid: 01a2b73f-51f0-7038-a045-c8b1ce81232c, chat: "52112897524"}
+          - {i: 1, uuid: 01a2b58c-8170-75c6-84d7-a1647fc68162, chat: "52105192702"}
+          - {i: 2, uuid: 01a2ac00-a0a0-7e24-9547-fa417773e764, chat: "52094446831"}
+          - {i: 3, uuid: 01a2a6a3-0800-787b-a4a5-4f48fa7bb0e7, chat: "52092098701"}
+          - {i: 4, uuid: 01a29cfa-d918-72df-bf70-edc63fbf413c, chat: ""}
+          - {i: 5, uuid: 01a273ef-3410-7356-9778-0c5ec82502a4, chat: "52035627303"}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet curl_cffi==0.14.0 pillow==12.2.0 faster-whisper==1.2.1 av==15.1.0
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: 投稿の処理が取ったコメントを使う
+        if: ${{ matrix.chat != '' }}
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          name: chatpack
+          path: chatpack
+          run-id: ${{ matrix.chat }}
+          github-token: ${{ github.token }}
+      - name: Prepare
+        run: |
+          mkdir -p "prep/p-${{ matrix.i }}"
+          PYTHONPATH=scripts python trials/jingi_thumb/prep.py --uuid "${{ matrix.uuid }}" \
+            --out "prep/p-${{ matrix.i }}" --chatpack chatpack 2>&1 | tee "prep/p-${{ matrix.i }}/log.txt"
+          exit "${PIPESTATUS[0]}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        if: always()
+        with:
+          name: jt-prep-${{ matrix.i }}
+          path: prep/
+          retention-days: 3
+
+  make:
+    needs: prep
+    if: ${{ !cancelled() && inputs.pay }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet curl_cffi==0.14.0 pillow==12.2.0 numpy==2.2.6
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - run: bash trials/jingi_thumb/fonts.sh jtfonts
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          pattern: jt-prep-*
+          path: prep
+          merge-multiple: true
+          run-id: ${{ inputs.prep_run || github.run_id }}
+          github-token: ${{ github.token }}
+      - name: Make thumbnails
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          JT_FONTS: jtfonts
+          ONLY: ${{ inputs.only }}
+          CAP: ${{ inputs.cap_yen }}
+          SPENT: ${{ inputs.spent_yen }}
+        run: |
+          mkdir -p out
+          PYTHONPATH=scripts python trials/jingi_thumb/trial.py --prep prep --out out \
+            --cap "$CAP" --spent "$SPENT" --only "$ONLY" 2>&1 | tee out/log.txt
+          exit "${PIPESTATUS[0]}"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        if: always()
+        with:
+          name: jt-out
+          path: out/
+          retention-days: 3
+
+  publish:
+    # 出来たサムネと料金の記録だけを、試作用のブランチに置く。途中の画像は暗号にして置く
+    needs: [prep, make]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          pattern: jt-*
+          path: got
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash trials/jingi_thumb/publish.sh got
