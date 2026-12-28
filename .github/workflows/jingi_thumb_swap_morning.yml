@@ -1,4 +1,5 @@
 name: jingi_thumb_swap_morning
+run-name: "${{ inputs.mode }} ${{ inputs.at }} ${{ inputs.uuids }}"
 # 夜のうちに1回だけ仕掛けておき、決めた時刻に jingi_thumb_swap を動かす。GitHub の cron は大きく遅れるので使わない。くり返さない
 # やめる: この実行を Cancel する。1配信だけ外す: jingi_thumb_swap を mode=hold で動かす (始まる前ならいつでも)
 on:
