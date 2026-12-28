@@ -65,6 +65,13 @@ jobs:
         run: |
           ls -l jt; test -f jt/result.json
           rm -rf /tmp/o; mkdir -p /tmp/o; cp jt/*.jpg jt/result.json /tmp/o/ 2>/dev/null || true
+          python3 - <<'P' || true      # 字だけを直す時に、料金なしで組み直すための材料
+          from PIL import Image; from pathlib import Path; import shutil
+          w=Path('jt_work/1'); o=Path('/tmp/o')
+          for a,b in (('6_元のコマ.png','frame.jpg'),('7_小窓の元.png','inset.jpg')):
+              if (w/a).exists(): Image.open(w/a).convert('RGB').save(o/b,quality=95)
+          if (w/'8_組む材料.json').exists(): shutil.copy(w/'8_組む材料.json',o/'parts.json')
+          P
           git config user.name kick-archive-bot; git config user.email actions@users.noreply.github.com
           git fetch -q --depth 1 origin jingi-thumbs-test; git worktree add -q -f --detach /tmp/w FETCH_HEAD; cd /tmp/w
           for k in 1 2 3 4 5 6 7 8; do
