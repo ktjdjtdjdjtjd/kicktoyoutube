@@ -14,4 +14,7 @@
 Actions の `jingi_thumb_swap`。画像は `jingi-thumb-swap` ブランチの `ready/<uuid>/<枠>.jpg` に先に置く。
 
 - `check` 確かめるだけ（前の画像の保存はする） / `swap` 付け替える（日本時間 5時から10時だけ） / `restore` 前の画像に戻す（`uuids` に `all` で全部）
+- `hold` 付け替えから外す（`uuid`、または片方だけなら `uuid/1`） / `unhold` 外すのをやめる
 - 用意が無い動画は今のサムネのまま。結果は同じブランチの README.md と log.json
+
+朝に1回だけ動かす時は `jingi_thumb_swap_morning` を前の夜に動かしておく。`at` の時刻まで待ってから付け替え、残りが出たら30分後にもう1回だけ動く。やめる時はその実行を Cancel する。くり返しはしない。
