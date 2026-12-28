@@ -38,11 +38,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {i: 0, uuid: 01a2b73f-51f0-7038-a045-c8b1ce81232c, chat: "52112897524"}
-          - {i: 1, uuid: 01a2b58c-8170-75c6-84d7-a1647fc68162, chat: "52105192702"}
+          # 12/27の2本と12/22は、12/28時点でKickに無いので、残っている直近の5本と、分かれた12/14
+          - {i: 0, uuid: 01a2920b-fd48-77ea-8cc3-aa1c774a7ad5, chat: ""}
+          - {i: 1, uuid: 01a28dfb-0118-7067-8dd1-bf03db1df149, chat: ""}
           - {i: 2, uuid: 01a2ac00-a0a0-7e24-9547-fa417773e764, chat: "52094446831"}
           - {i: 3, uuid: 01a2a6a3-0800-787b-a4a5-4f48fa7bb0e7, chat: "52092098701"}
-          - {i: 4, uuid: 01a29cfa-d918-72df-bf70-edc63fbf413c, chat: ""}
+          - {i: 4, uuid: 01a28420-c5b0-7240-8f24-88d8c08c9e1c, chat: "52074877097"}
           - {i: 5, uuid: 01a273ef-3410-7356-9778-0c5ec82502a4, chat: "52035627303"}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
