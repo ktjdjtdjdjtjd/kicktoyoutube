@@ -1,5 +1,5 @@
-"""全自動の試作。場面、言葉、コマ、切り抜き、配置まで通しで作る。YouTubeにも公開中のサムネにも触らない
- python trial.py --prep prep --out out --cap 150 --spent 0 [--only 0,1] [--replay dir]"""
+"""新しいサムネを枠ごとに1枚ずつ作る。YouTubeには触らない。作れなかった枠は result.json に理由を残し、投稿の側が今の赤いサムネを使う
+ python make.py --prep prep --out jt --cap-each 12"""
 import argparse,json,os,sys,traceback
 from pathlib import Path
 from PIL import Image
@@ -8,7 +8,6 @@ from frames import near
 from money import Money,Over,Refused
 TEXT='gemini-flash-latest'                                      # 章立てと同じ
 CRISP=.24                                                        # 小窓のくっきり度の下限(ぶれたケーキ0.19、読める服0.25)
-EXCLUDE={'01a2b58c-8170-75c6-84d7-a1647fc68162':[(1880,1945)]}  # 個人の書類が写る所。使わない
 def text(mo,parts,schema,what,out=2000,worst=2):
     b=frames.body(parts,schema); b['generationConfig']['maxOutputTokens']=out
     for _ in range(2):
@@ -86,7 +85,7 @@ def one(d,k,used,src,mo,out,col):
         for s,C in words(mo,q,ps,used,W,log):
             if s['peak'] in dead: continue
             dead.add(s['peak']); p=ps[s['peak']-1]
-            T=[t for t in frames.times(p,n=24,center=sec(s['time'])) if not any(a<=t<=b for a,b in EXCLUDE.get(meta['uuid'],[]))]
+            T=frames.times(p,n=24,center=sec(s['time']))
             F=[(t,im) for t,im in src.frames(T) if frames.usable(frames.score(im))]
             if not F: log.append(f"候補{s['peak']}: 明るさとぶれで全部外れた"); continue
             sh=frames.sheet([x[1] for x in F]); sh.save(out/f"4_一覧_候補{s['peak']}.jpg",quality=85); M=lambda w:'' if w['must_show'].strip() in ('なし','無し') else w['must_show'].strip()
@@ -94,23 +93,27 @@ def one(d,k,used,src,mo,out,col):
                 z=make(w,pt,M(w),s,p,F,sh,src,mo,out,S,mmdd,col,W,log)
                 if z: return z
     return dict(mode='今のサムネに戻す',why='伝わる言葉か、使えるコマが無い',log=log)
+def trace(log):
+    """実行記録に出す分だけ。言葉と点と落ちた理由。発言やコメントは出さない"""
+    for x in log:
+        if isinstance(x,list): print('  ',' / '.join(f"{t['札']} {t['大']}={t['点']}" if isinstance(t,dict) else str(t).split(':')[0][:60] for t in x),flush=True)
+        elif isinstance(x,str): print('  ',x[:120],flush=True)
 def main():
-    a=argparse.ArgumentParser(); a.add_argument('--prep',required=True); a.add_argument('--out',required=True); a.add_argument('--cap',type=float,default=150); a.add_argument('--spent',type=float,default=0); a.add_argument('--only',default=''); a=a.parse_args()
-    from source import Src; from plan import resolve_meta_any
-    O=Path(a.out); O.mkdir(parents=True,exist_ok=True); mo=Money(O/'料金.json',min(a.cap,150),a.spent); R=[]; byt={}; stop=''
-    for i,f in enumerate(sorted(Path(a.prep).glob('*/prep.json'))):
-        d=json.loads(f.read_text(encoding='utf-8')); key=f.parent.name.split('-')[-1]
-        if a.only and key not in a.only.split(','): continue
-        used=byt.setdefault(d['meta']['title'],[]); src=None
-        for k,S in enumerate(d['slots']):
-            o=O/f"{key}-{S['i']}"; o.mkdir(exist_ok=True); r=dict(why=stop,mode='止めた')
-            if not stop:
-                try:
-                    src=src or Src(resolve_meta_any('zingisukan2525',d['meta']['uuid'])['source']); r=one(d,k,used,src,mo,o,int(key)%4)
-                except (Over,Refused) as e: stop=str(e); r=dict(mode='止めた',why=stop)
-                except Exception as e: r=dict(mode='今のサムネに戻す',why=repr(e)[:200]); (o/'error.txt').write_text(traceback.format_exc(),encoding='utf-8')
-            if r.get('big'): used.append(r['big'])
-            R.append(dict(配信=d['meta']['title'],日付=d['meta']['date'],枠=S['mark'] or '1本',id=o.name,**r)); (O/'result.json').write_text(json.dumps(R,ensure_ascii=False,indent=1),encoding='utf-8')
-            print(o.name,r['mode'],r.get('big',''),r.get('why',''),f'ここまで{mo.total():.1f}円',flush=True)
-    mo.save()
+    a=argparse.ArgumentParser(); a.add_argument('--prep',required=True); a.add_argument('--out',required=True); a.add_argument('--cap-each',type=float,default=12); a=a.parse_args()
+    from source import Src
+    O=Path(a.out); O.mkdir(parents=True,exist_ok=True); d=json.loads(Path(a.prep,'prep.json').read_text(encoding='utf-8')); m=d['meta']; N=len(d['slots'])
+    mo=Money(Path('jt_work_cost.json'),a.cap_each*N); R=dict(uuid=m['uuid'],title=m['title'],date=m['date'],n=N,parts=[]); used=[]; src=None; stop=''
+    for k,S in enumerate(d['slots']):
+        w=Path('jt_work',str(S['i'])); w.mkdir(parents=True,exist_ok=True); r=dict(why=stop); b=mo.total()
+        if not stop:
+            try: src=src or Src(m['source']); r=one(d,k,used,src,mo,w,int(m['date'][-2:])%4)
+            except Over: stop='料金の上限'; r=dict(why=stop)
+            except Refused as e: stop='AIに送れない '+' '.join(str(e).split()[1:3]); r=dict(why=stop)
+            except Exception as e: r=dict(why='途中で失敗 '+type(e).__name__); traceback.print_exc()
+        f=w/'thumb.jpg'; ok=bool(r.get('big')) and f.exists() and f.stat().st_size<2_000_000 and Image.open(f).size==(1280,720)
+        if ok: used.append(r['big']); f.replace(O/f"{S['i']}.jpg")
+        trace(r.get('log',[]))
+        R['parts'].append(dict(i=S['i'],mark=S['mark'],new=ok,why='' if ok else r.get('why') or '出来た画像が使えない',plate=r.get('plate',''),big=r.get('big',''),scene=r.get('場面',''),frame=r.get('コマ',''),yen=round(mo.total()-b,2)))
+        R['yen']=round(mo.total(),2); t=O/'result.tmp'; t.write_text(json.dumps(R,ensure_ascii=False,indent=1),encoding='utf-8'); t.replace(O/'result.json')      # 途中で止められても、出来た枠は使える
+        print(S['mark'] or '1本','新しいサムネ' if ok else '今の赤いサムネ',r.get('plate',''),r.get('big',''),'' if ok else r.get('why',''),f'ここまで{mo.total():.1f}円',flush=True)
 if __name__=='__main__': main()

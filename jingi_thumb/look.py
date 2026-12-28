@@ -5,7 +5,7 @@ from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont,ImageFilter,ImageEnhance
 import numpy as np
 W,H=1280,720
-REPO=Path(__file__).resolve().parents[2]; FD=Path(os.environ.get('JT_FONTS',REPO/'fonts'))
+REPO=Path(__file__).resolve().parents[1]; FD=Path(os.environ.get('JT_FONTS',REPO/'fonts'))
 SER=str(FD/'NotoSerifJP.ttf'); SANS=str(FD/'NotoSansJP.ttf'); POP=str(REPO/'fonts/GenEiPOPle-Bk.ttf'); KEI=str(REPO/'fonts/keifont.ttf')
 C={'r':(238,18,30),'y':(255,226,30),'w':(255,255,255)}
 YT=(985,596,1280,720)      # YouTubeの長さの表示が乗る所。大きい1行はここに入れない

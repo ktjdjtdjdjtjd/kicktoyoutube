@@ -1,133 +1,128 @@
 name: jingi_thumb_trial
-# ジンギスカンの新しいサムネの試作 (手動でだけ動く)。YouTubeの鍵は渡さず、公開中のサムネ・自動投稿・state には触らない。
-# pay=false は準備だけ (料金なし)。pay=true で Gemini と画像AIに送る。合計が cap_yen を超える前に止まる。
+# 新しいサムネの確かめ (手動でだけ動く)。本番と同じ部品を使い、YouTubeには送らない。
+# fail: わざと失敗させて、今の赤いサムネに戻るかを見る (料金なし) / real: 1本分を本当に作る (1枚 約3円)
 on:
   workflow_dispatch:
     inputs:
-      pay:
-        description: "Geminiと画像AIに送る (料金がかかる)"
-        type: boolean
-        default: false
-      prep_run:
-        description: "準備を済ませた run id (空=準備からやる)"
-        default: ""
-      only:
-        description: "作る配信の番号 (例 0,3 / 空=全部)"
-        default: ""
-      cap_yen:
-        description: "これまでの分も入れた合計の上限(円)。150より上にはならない"
-        default: "150"
-      spent_yen:
-        description: "これまでに使った円"
-        default: "0"
+      mode: {type: choice, options: [fail, real], default: fail, description: 確かめる物}
+      uuid: {required: true, description: ジンギスカンの配信の uuid}
+      chat_run: {default: "", description: "投稿の処理の run id (コメントを使い回す。空なら取り直す)"}
+      parts: {default: "1", description: 投稿の本数}
+      made_run: {default: "", description: "real で前に作った run id (作らずに、その結果で確かめだけやり直す)"}
+      cap_each: {default: "8", description: "real の時の1枚あたりの上限 (円)"}
 
 permissions:
   contents: read
   actions: read
 
-concurrency:
-  group: jingi-thumb-trial
-  cancel-in-progress: false
-
 jobs:
-  prep:
-    if: ${{ inputs.prep_run == '' }}
+  cases:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          # 12/27の2本と12/22は、12/28時点でKickに無いので、残っている直近の5本と、分かれた12/14
-          - {i: 0, uuid: 01a2920b-fd48-77ea-8cc3-aa1c774a7ad5, chat: ""}
-          - {i: 1, uuid: 01a28dfb-0118-7067-8dd1-bf03db1df149, chat: ""}
-          - {i: 2, uuid: 01a2ac00-a0a0-7e24-9547-fa417773e764, chat: "52094446831"}
-          - {i: 3, uuid: 01a2a6a3-0800-787b-a4a5-4f48fa7bb0e7, chat: "52092098701"}
-          - {i: 4, uuid: 01a28420-c5b0-7240-8f24-88d8c08c9e1c, chat: "52074877097"}
-          - {i: 5, uuid: 01a273ef-3410-7356-9778-0c5ec82502a4, chat: "52035627303"}
+    outputs: {m: "${{ steps.m.outputs.m }}"}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
-        with:
-          python-version: "3.12"
-      - run: pip install --quiet curl_cffi==0.14.0 pillow==12.2.0 faster-whisper==1.2.1 av==15.1.0
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - name: 投稿の処理が取ったコメントを使う
-        if: ${{ matrix.chat != '' }}
-        continue-on-error: true
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
-        with:
-          name: chatpack
-          path: chatpack
-          run-id: ${{ matrix.chat }}
-          github-token: ${{ github.token }}
-      - name: Prepare
+      - id: m
         run: |
-          mkdir -p "prep/p-${{ matrix.i }}"
-          PYTHONPATH=scripts python trials/jingi_thumb/prep.py --uuid "${{ matrix.uuid }}" \
-            --out "prep/p-${{ matrix.i }}" --chatpack chatpack 2>&1 | tee "prep/p-${{ matrix.i }}/log.txt"
-          exit "${PIPESTATUS[0]}"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
-        if: always()
-        with:
-          name: jt-prep-${{ matrix.i }}
-          path: prep/
-          retention-days: 3
-
+          if [ "${{ inputs.mode }}" = real ]; then m='[{"id":"real"}]'; else
+          m='[{"id":"key","key":"wrong"},{"id":"cap","cap":"1"},{"id":"preptime","prep":"5s"},{"id":"maketime","make":"0.2s"},{"id":"badvod","uuid":"00000000-0000-0000-0000-000000000000"},{"id":"off","sw":"off"}]'; fi
+          echo "m=$m" >> "$GITHUB_OUTPUT"
   make:
-    needs: prep
-    if: ${{ !cancelled() && inputs.pay }}
+    needs: cases
+    if: inputs.made_run == ''
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    name: make-${{ matrix.c.id }}
+    timeout-minutes: 90
+    continue-on-error: true
+    strategy: {fail-fast: false, matrix: {c: "${{ fromJson(needs.cases.outputs.m) }}"}}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        timeout-minutes: 5
+      - if: inputs.chat_run != ''
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with: {name: chatpack, path: out, run-id: "${{ inputs.chat_run }}", github-token: "${{ github.token }}"}
+      - uses: ./.github/actions/jingi_thumb
+        with:
+          uuid: ${{ matrix.c.uuid || inputs.uuid }}
+          key: ${{ inputs.mode == 'real' && secrets.GEMINI_IMAGE_KEY || 'wrong' }}
+          switch: ${{ matrix.c.sw || 'on' }}
+          artifact: jingi-thumb-${{ matrix.c.id }}
+          prep_limit: ${{ matrix.c.prep || '40m' }}
+          make_limit: ${{ matrix.c.make || '25m' }}
+          cap_each: ${{ matrix.c.cap || inputs.cap_each }}
+  post:
+    needs: [cases, make]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    name: post-${{ matrix.c.id }}
+    permissions: {contents: write, actions: read}
+    timeout-minutes: 30
+    strategy: {fail-fast: false, matrix: {c: "${{ fromJson(needs.cases.outputs.m) }}"}}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with: {fetch-depth: 0}
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
-        with:
-          python-version: "3.12"
-      - run: pip install --quiet curl_cffi==0.14.0 pillow==12.2.0 numpy==2.2.6
-      - run: for k in 1 2 3; do sudo timeout 150 apt-get update -qq && sudo timeout 240 apt-get install -y -qq ffmpeg && break; sleep 10; done; ffmpeg -version | head -1   # 取り寄せが固まったらやり直す
-      - run: bash trials/jingi_thumb/fonts.sh jtfonts
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
-        with:
-          pattern: jt-prep-*
-          path: prep
-          merge-multiple: true
-          run-id: ${{ inputs.prep_run || github.run_id }}
-          github-token: ${{ github.token }}
-      - name: Make thumbnails
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_IMAGE_KEY }}   # サムネ専用の鍵
-          JT_FONTS: jtfonts
-          ONLY: ${{ inputs.only }}
-          CAP: ${{ inputs.cap_yen }}
-          SPENT: ${{ inputs.spent_yen }}
+        with: {python-version: "3.12"}
+      - run: pip install --quiet google-auth==2.53.0 google-auth-httplib2==0.3.1 google-api-python-client==2.194.0
+      - if: inputs.made_run != ''
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with: {name: jingi-thumb-real, path: jt, run-id: "${{ inputs.made_run }}", github-token: "${{ github.token }}"}
+      - if: inputs.made_run == ''
+        uses: ./.github/actions/jingi_thumb_take
+        continue-on-error: true
+        timeout-minutes: 10
+        with: {switch: "${{ matrix.c.sw || 'on' }}", artifact: "jingi-thumb-${{ matrix.c.id }}", job: "make-${{ matrix.c.id }}"}
+      - run: ls -l jt; cat jt/*.json || true
+      - run: python jingi_thumb/test_post.py --uuid "${{ inputs.uuid }}" --parts "${{ inputs.parts }}" --expect "${{ inputs.mode == 'real' && 'new' || 'red' }}"
+      - name: 記録の形
+        run: mkdir w; python jingi_thumb/record.py --meta out/meta.json --jt jt --red thumb.jpg --work w --run test; cat w/README.md; ls -R w
+      - if: inputs.mode == 'real'
+        name: 出来た画像を試し用のブランチに置く
+        env: {JT_BRANCH: jingi-thumbs-test}
+        run: bash jingi_thumb/record.sh
+      - if: inputs.mode == 'real'
+        name: 本数が合わない時と、YouTubeが新しい画像を断った時
         run: |
-          mkdir -p out
-          PYTHONPATH=scripts python trials/jingi_thumb/trial.py --prep prep --out out \
-            --cap "$CAP" --spent "$SPENT" --only "$ONLY" 2>&1 | tee out/log.txt
-          exit "${PIPESTATUS[0]}"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
-        if: always()
-        with:
-          name: jt-out
-          path: out/
-          retention-days: 3
-
-  publish:
-    # 出来たサムネと料金の記録だけを、試作用のブランチに置く。途中の画像は暗号にして置く
-    needs: [prep, make]
-    if: ${{ always() }}
+          python jingi_thumb/test_post.py --uuid "${{ inputs.uuid }}" --parts "$(( ${{ inputs.parts }} + 1 ))" --expect red
+          python jingi_thumb/test_post.py --uuid "${{ inputs.uuid }}" --parts "${{ inputs.parts }}" --expect red --deny-new
+  edges:
+    # 作るジョブが無い、終わらない、届かない時に、待ちすぎず赤に戻るか。ほかの配信者が前と同じか
+    if: inputs.mode == 'fail'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write
-      actions: read
+    name: edges
+    permissions: {contents: write}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
-        with:
-          pattern: jt-*
-          path: got
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        run: bash trials/jingi_thumb/publish.sh got
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with: {python-version: "3.12"}
+      - run: pip install --quiet google-auth==2.53.0 google-auth-httplib2==0.3.1 google-api-python-client==2.194.0
+      - name: 作るジョブが無い
+        uses: ./.github/actions/jingi_thumb_take
+        continue-on-error: true
+        with: {switch: "on", job: no-such-job}
+      - run: python jingi_thumb/test_post.py --uuid "${{ inputs.uuid }}" --parts 2 --expect red
+      - run: rm -rf jt
+      - name: 作るジョブが終わらない (待つのは2回だけ)
+        uses: ./.github/actions/jingi_thumb_take
+        continue-on-error: true
+        with: {switch: "on", job: edges, wait: "2"}
+      - run: python jingi_thumb/test_post.py --uuid "${{ inputs.uuid }}" --parts 1 --expect red
+      - run: rm -rf jt
+      - name: 待つ所が時間切れになる
+        uses: ./.github/actions/jingi_thumb_take
+        continue-on-error: true
+        timeout-minutes: 1
+        with: {switch: "on", job: edges}
+      - run: python jingi_thumb/test_post.py --uuid "${{ inputs.uuid }}" --parts 1 --expect red
+      - name: 前編だけ出来て、後編の途中で止められた時 (前編は新しい、後編は赤)
+        run: |
+          rm -rf jt; mkdir jt; printf '\xff\xd8\xffNEW' > jt/1.jpg
+          echo '{"n":2,"parts":[{"i":1,"new":true,"why":""}]}' > jt/result.json
+          python jingi_thumb/test_post.py --uuid "${{ inputs.uuid }}" --parts 2 --expect new,red
+      - name: 記録のブランチに書けるか (試し用のブランチ)
+        env: {JT_BRANCH: jingi-thumbs-test}
+        run: bash jingi_thumb/record.sh; bash jingi_thumb/record.sh
+      - name: ほかの配信者は変える前と同じか
+        run: |
+          git show 'a383d26:scripts/yt_upload.py' > /tmp/old.py
+          python jingi_thumb/test_post.py --others /tmp/old.py
