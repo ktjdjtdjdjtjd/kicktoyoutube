@@ -81,7 +81,7 @@ class Unburn:
         else: return Image.fromarray(V[c]),0.,0.,np.zeros((s.h,s.w),bool)                       # 字が無い所
         a=t0+d-.05; L=s.lanes(a,t0+d+len(V)/FPS+.05); m=s.mask(L,a,t0+d+c/FPS); o=V[c].copy(); left=m.copy()
         g0=V[c].astype(np.float32).mean(2); T=48; E=16
-        C={}; K=sorted((k for k in range(len(V)) if abs(k-c)<=18 or (k-c)%3==0),key=lambda k:abs(k-c))[1:]; mk={}; gk={}; G={}; bad=np.zeros((s.h,s.w),bool)
+        C={}; K=sorted((k for k in range(len(V)) if abs(k-c)<=18 or (k-c)%3==0),key=lambda k:abs(k-c))[1:]; mk={}; gk={}; G={}; N={}; bad=np.zeros((s.h,s.w),bool)
         for thr in (5,11,18):                                               # よく合うコマから先に使う。合わないコマは使わない
             for k in K:                                                    # 近いコマから順に。手ぶれと顔の動きは、升目ごとに位置を合わせる
                 if not left.any(): break
@@ -90,9 +90,11 @@ class Unburn:
                 for y in range(0,s.h,T):
                     for x in range(0,s.w,T):
                         l=left[y:y+T,x:x+T]
-                        if not l.any(): continue
+                        if not l.any() or N.get((y,x),0)>=12: continue          # 12コマ続けて合わない升目は、動きが速い所。あきらめる
                         if (k,y,x) not in C: A,B=max(0,y-E),max(0,x-E); e,v=move(g0[A:y+T+E,B:x+T+E],gk[k],m[A:y+T+E,B:x+T+E],mk[k],5,3,(A+G[k][0],B+G[k][1])); C[k,y,x]=(e,v[0]-A,v[1]-B)
                         e,dy,dx=C[k,y,x]
+                        if e>18: N[y,x]=N.get((y,x),0)+1
+                        else: N[y,x]=0
                         if e>thr: continue
                         yy,xx=np.nonzero(l); Y,X=yy+y+dy,xx+x+dx; z_=(Y>=0)&(Y<s.h)&(X>=0)&(X<s.w); yy,xx,Y,X=yy[z_],xx[z_],Y[z_],X[z_]; ok=~mk[k][Y,X]
                         o[yy[ok]+y,xx[ok]+x]=V[k][Y[ok],X[ok]]; l[yy[ok],xx[ok]]=False
