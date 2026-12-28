@@ -8,3 +8,10 @@
 - 確かめ: Actions の `jingi_thumb_trial`（YouTubeには送らない）。1枚あたりの料金の上限は12円、ふだんは約3円
 
 `slots.py` 枠と山 / `prep.py` 文字起こし / `scene.py` 場面と言葉 / `frames.py` コマ選び / `look.py` `layout.py` 見た目 / `money.py` 料金の上限 / `make.py` 全体 / `record.py` 記録
+
+## 公開済みの動画に付け替える
+
+Actions の `jingi_thumb_swap`。画像は `jingi-thumb-swap` ブランチの `ready/<uuid>/<枠>.jpg` に先に置く。
+
+- `check` 確かめるだけ（前の画像の保存はする） / `swap` 付け替える（日本時間 5時から10時だけ） / `restore` 前の画像に戻す（`uuids` に `all` で全部）
+- 用意が無い動画は今のサムネのまま。結果は同じブランチの README.md と log.json

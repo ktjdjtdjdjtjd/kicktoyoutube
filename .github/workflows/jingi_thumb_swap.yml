@@ -1,0 +1,48 @@
+name: jingi_thumb_swap
+# 公開済みのジンギスカンの動画のサムネを、用意してある画像 (jingi-thumb-swap ブランチの ready/) に付け替える。手動でだけ動く。
+# 前の画像を保存してから付け替え、YouTubeから読み返す。画像はここでは作らない。用意が無い動画は今のサムネのまま
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check=確かめるだけ / swap=付け替える (日本時間 5時から10時だけ) / restore=前の画像に戻す"
+        type: choice
+        options: [check, swap, restore]
+        default: check
+      uuids:
+        description: "配信の uuid を空白で区切って並べる。restore だけは all (付け替えた物を全部) も使える"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: jingi-thumb-swap
+  cancel-in-progress: false
+
+jobs:
+  swap:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      MODE: ${{ inputs.mode }}
+      UUIDS: ${{ inputs.uuids }}
+      RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with: {ref: jingi-thumb-swap, path: sw}
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with: {python-version: "3.12"}
+      - run: pip install --quiet google-auth==2.53.0 google-auth-httplib2==0.3.1 google-api-python-client==2.194.0 pillow==12.2.0
+      - name: 動画を確かめ、今の画像を手元に取る
+        env: {YT_TOKEN_JSON_WAINAINA: "${{ secrets.YT_TOKEN_JSON_WAINAINA }}"}
+        run: python jingi_thumb/swap.py plan --mode "$MODE" --uuids "$UUIDS"
+      - name: 前の画像を保存する (出来なければここで止まる)
+        run: bash jingi_thumb/swap_push.sh "前の画像を保存 $GITHUB_RUN_ID"
+      - name: 付け替えて、YouTubeから読み返す
+        env: {YT_TOKEN_JSON_WAINAINA: "${{ secrets.YT_TOKEN_JSON_WAINAINA }}"}
+        run: python jingi_thumb/swap.py apply --run "$RUN"
+      - name: 記録を残す
+        if: ${{ !cancelled() }}
+        run: bash jingi_thumb/swap_push.sh "付け替えの記録 $GITHUB_RUN_ID"
