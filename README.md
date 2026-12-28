@@ -4,6 +4,8 @@
 
 |日時|配信|枠|結果|動画|付ける画像|前の画像|
 |--|--|--|--|--|--|--|
+|12-29T05:02|2026-12-27 【有馬記念】生牡蠣のせいで体調が悪い！|1/1|付いた|[YouTube](https://www.youtube.com/watch?v=UrCvP5TRaWI)|[新](ready/01a2b58c-8170-75c6-84d7-a1647fc68162/1.jpg)|[前](before/UrCvP5TRaWI.jpg)|
+|12-29T05:02|2026-12-27 【有馬記念】生牡蠣のせいで体調が悪い！|1/1|付いた|[YouTube](https://www.youtube.com/watch?v=m688ygz_X7I)|[新](ready/01a2b73f-51f0-7038-a045-c8b1ce81232c/1.jpg)|[前](before/m688ygz_X7I.jpg)|
 |12-29T00:50|2026-12-25 12月25日...今年も1人クリスマスです！|1/1|付いた|[YouTube](https://www.youtube.com/watch?v=yul2oHs4y2E)|[新](ready/01a2ac00-a0a0-7e24-9547-fa417773e764/1.jpg)|[前](before/yul2oHs4y2E.jpg)|
 |12-29T00:50|2026-12-24 鼻血で緊急搬送されました。。最悪なクリスマスイブです！|1/1|付いた|[YouTube](https://www.youtube.com/watch?v=uYGeo1EuL-0)|[新](ready/01a2a6a3-0800-787b-a4a5-4f48fa7bb0e7/1.jpg)|[前](before/uYGeo1EuL-0.jpg)|
 |12-29T00:50|2026-12-20 競馬で大勝ちしたので、1人祝賀会！|1/1|付いた|[YouTube](https://www.youtube.com/watch?v=KYEsXpfe6yY)|[新](ready/01a2920b-fd48-77ea-8cc3-aa1c774a7ad5/1.jpg)|[前](before/KYEsXpfe6yY.jpg)|
