@@ -4,7 +4,25 @@
   "title": "この生活が永遠に続くばいいな",
   "start_time": "2026-12-28 07:53:37",
   "duration_s": 42135.0,
-  "status": "dispatched",
+  "status": "done",
   "retries": 0,
-  "dispatched_at": "2026-12-28T19:55:59.867738+00:00"
+  "dispatched_at": "2026-12-28T19:55:59.867738+00:00",
+  "updated_at": "2026-12-29T01:31:16.729584+00:00",
+  "yt_url": "https://www.youtube.com/watch?v=4UVcjZLlsIo",
+  "parts": [
+    {
+      "id": "4UVcjZLlsIo",
+      "url": "https://www.youtube.com/watch?v=4UVcjZLlsIo",
+      "title": "【かつき】この生活が永遠に続くばいいな【2026/12/28】（1/2）",
+      "start_s": 0.0,
+      "duration_s": 21070.305
+    },
+    {
+      "id": "iyXDBBW0yDA",
+      "url": "https://www.youtube.com/watch?v=iyXDBBW0yDA",
+      "title": "【かつき】この生活が永遠に続くばいいな【2026/12/28】（2/2）",
+      "start_s": 21070.305,
+      "duration_s": 21068.607
+    }
+  ]
 }
