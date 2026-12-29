@@ -4,10 +4,28 @@
   "title": "【約40km】自宅～小樽駅前まで歩き切るまで終われません！",
   "start_time": "2026-12-09 01:01:17",
   "duration_s": 50738.0,
-  "status": "needs-review",
+  "status": "done",
   "retries": 4,
   "dispatched_at": "2026-12-10T16:51:20.358321+00:00",
   "failure_class": "process-failed",
   "last_failed_at": "2026-12-10T22:20:59.037019+00:00",
-  "review_reason": "自動再試行5回失敗のため自動投入を停止。再開する場合は retries を0に戻し status を削除する"
+  "review_reason": "自動再試行5回失敗のため自動投入を停止。再開する場合は retries を0に戻し status を削除する",
+  "updated_at": "2026-12-29T09:50:27.641274+00:00",
+  "yt_url": "https://www.youtube.com/watch?v=DvAdV0NcvJQ",
+  "parts": [
+    {
+      "id": "DvAdV0NcvJQ",
+      "url": "https://www.youtube.com/watch?v=DvAdV0NcvJQ",
+      "title": "【ジンギスカン】【約40km】自宅～小樽駅前まで歩き切るまで終われません！【Kick配信 2026/12/09】（1/2）",
+      "start_s": 0.0,
+      "duration_s": 25370.67
+    },
+    {
+      "id": "j3QIWe5n01I",
+      "url": "https://www.youtube.com/watch?v=j3QIWe5n01I",
+      "title": "【ジンギスカン】【約40km】自宅～小樽駅前まで歩き切るまで終われません！【Kick配信 2026/12/09】（2/2）",
+      "start_s": 25370.67,
+      "duration_s": 25367.65
+    }
+  ]
 }
