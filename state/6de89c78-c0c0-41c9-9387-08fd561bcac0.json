@@ -4,10 +4,12 @@
   "title": "【ジャパンカップ編】去年の負けを取り返す！",
   "start_time": "2026-11-29 06:00:43",
   "duration_s": 16877.0,
-  "status": "needs-review",
+  "status": "done",
   "retries": 4,
   "dispatched_at": "2026-12-06T02:07:42.543508+00:00",
   "failure_class": "process-failed",
   "last_failed_at": "2026-12-06T04:13:43.262454+00:00",
-  "review_reason": "自動再試行5回失敗のため自動投入を停止。再開する場合は retries を0に戻し status を削除する"
+  "review_reason": "自動再試行5回失敗のため自動投入を停止。再開する場合は retries を0に戻し status を削除する",
+  "updated_at": "2026-12-29T06:16:24.099638+00:00",
+  "yt_url": "https://www.youtube.com/watch?v=q4n85ke_B74"
 }
