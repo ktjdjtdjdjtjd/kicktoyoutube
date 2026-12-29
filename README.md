@@ -6,4 +6,5 @@
 |--|--|--|--|--|--|--|--|
 |2026-12-28 皆様に、大変ご迷惑おかけしました。|1/1|[新しいサムネ](2026-12-28_01a2bc4e/1_new.jpg)|来年開催へ熱弁 オフ会やるぞ！||3.15|[YouTube](https://www.youtube.com/watch?v=d1jP_Wf34Kc)|[記録](https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/52325989927)|
 |2026-12-08 【祝】8年振りに彼女が出来ました！|1/1|[新しいサムネ](2026-12-08_f9840df8/1_new.jpg)|彼女面談で 相思相愛だ！||3.25|[YouTube](https://www.youtube.com/watch?v=-6ftCsFoUCA)|[記録](https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/52447763522)|
+|2026-12-01 キッカーズ３軍の定例会議。２０時から監督としての初仕事です！|1/1|[今の赤いサムネ](2026-12-01_af493e02/1_red.jpg)| |伝わる言葉か、使えるコマが無い|8.92|[YouTube](https://www.youtube.com/watch?v=rOM93fwY_ZA)|[記録](https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/52447704899)|
 |2026-11-29 【ジャパンカップ編】去年の負けを取り返す！|1/1|[新しいサムネ](2026-11-29_6de89c78/1_new.jpg)|独自の食べ方 マジでうまい！||2.79|[YouTube](https://www.youtube.com/watch?v=q4n85ke_B74)|[記録](https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/52447685409)|
