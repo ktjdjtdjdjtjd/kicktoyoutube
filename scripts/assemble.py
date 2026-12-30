@@ -68,6 +68,11 @@ def main():
         sys.exit(1)
     print(f"VERIFY OK: duration={dur:.1f}s pix_fmt=yuv420p -> {a.out}")
 
+    # 結合できた区間はここで消す。長尺はこのあと分割コピーも作るので、残すと
+    # 区間+結合+分割の3倍の容量が要り、ランナーのディスクが足りなくなる
+    for s in segs:
+        s.unlink(missing_ok=True)
+
 
 if __name__ == "__main__":
     main()
