@@ -4,7 +4,9 @@
   "title": "ホテルに着いた。明日は、地獄の暗黒ウォーキング！",
   "start_time": "2026-12-30 09:02:17",
   "duration_s": 35335.0,
-  "status": "dispatched",
+  "status": "done",
   "retries": 0,
-  "dispatched_at": "2026-12-30T19:14:12.505134+00:00"
+  "dispatched_at": "2026-12-30T19:14:12.505134+00:00",
+  "updated_at": "2026-12-30T23:57:06.566668+00:00",
+  "yt_url": "https://www.youtube.com/watch?v=hGZ3dJ6Xh4U"
 }
