@@ -4,10 +4,28 @@
   "title": "43km無事完走しました。至高のラーメンを食べる！",
   "start_time": "2026-12-06 01:00:53",
   "duration_s": 61443.0,
-  "status": "needs-review",
+  "status": "done",
   "retries": 4,
   "dispatched_at": "2026-12-07T11:59:00.008172+00:00",
   "failure_class": "process-failed",
   "last_failed_at": "2026-12-07T14:20:29.555996+00:00",
-  "review_reason": "自動再試行5回失敗のため自動投入を停止。再開する場合は retries を0に戻し status を削除する"
+  "review_reason": "自動再試行5回失敗のため自動投入を停止。再開する場合は retries を0に戻し status を削除する",
+  "updated_at": "2026-12-30T21:12:41.830381+00:00",
+  "yt_url": "https://www.youtube.com/watch?v=A7Y4CaO0ge0",
+  "parts": [
+    {
+      "id": "A7Y4CaO0ge0",
+      "url": "https://www.youtube.com/watch?v=A7Y4CaO0ge0",
+      "title": "【ジンギスカン】43km無事完走しました。至高のラーメンを食べる！【Kick配信 2026/12/06】（1/2）",
+      "start_s": 0.0,
+      "duration_s": 30725.192
+    },
+    {
+      "id": "2fWaedEBi5E",
+      "url": "https://www.youtube.com/watch?v=2fWaedEBi5E",
+      "title": "【ジンギスカン】43km無事完走しました。至高のラーメンを食べる！【Kick配信 2026/12/06】（2/2）",
+      "start_s": 30725.192,
+      "duration_s": 30717.759
+    }
+  ]
 }
