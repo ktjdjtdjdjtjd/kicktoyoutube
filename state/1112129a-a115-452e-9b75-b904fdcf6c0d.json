@@ -28,5 +28,11 @@
       "duration_s": 25367.65
     }
   ],
-  "chapters_attempts": 4
+  "chapters_attempts": 4,
+  "chapters": {
+    "result": "done",
+    "at": "2026-12-31T21:37:39.503687+00:00",
+    "n": 86,
+    "parts_done": 2
+  }
 }
