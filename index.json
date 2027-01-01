@@ -1,6 +1,38 @@
 {
  "rows": [
   {
+   "date": "2026-12-31",
+   "title": "【約80km】越後湯沢〜長岡に寝ないでゴールします！",
+   "uuid": "01a2cac1-d798-7c07-94fa-2b3726cbedee",
+   "i": 2,
+   "n": 2,
+   "thumb": "new",
+   "why": "",
+   "plate": "歩行中に年越し",
+   "big": "まだ歩くぞ！",
+   "scene": "8:38:40",
+   "yen": 3.16,
+   "url": "https://www.youtube.com/watch?v=N_2-jzEdvFE",
+   "run": "https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/53031626546",
+   "image": "2026-12-31_01a2cac1/2_new.jpg"
+  },
+  {
+   "date": "2026-12-31",
+   "title": "【約80km】越後湯沢〜長岡に寝ないでゴールします！",
+   "uuid": "01a2cac1-d798-7c07-94fa-2b3726cbedee",
+   "i": 1,
+   "n": 2,
+   "thumb": "new",
+   "why": "",
+   "plate": "夜道対策で完全装備",
+   "big": "光りすぎだろ！",
+   "scene": "1:23:20",
+   "yen": 2.73,
+   "url": "https://www.youtube.com/watch?v=1kQX8vL9_Ak",
+   "run": "https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/53031626546",
+   "image": "2026-12-31_01a2cac1/1_new.jpg"
+  },
+  {
    "date": "2026-12-30",
    "title": "ホテルに着いた。明日は、地獄の暗黒ウォーキング！",
    "uuid": "01a2c62f-95a8-7a31-9327-00d7522790f4",

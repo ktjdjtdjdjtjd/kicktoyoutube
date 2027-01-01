@@ -4,6 +4,8 @@
 
 |日付|枠|使ったサムネ|言葉|赤に戻った理由|円|動画|実行記録|
 |--|--|--|--|--|--|--|--|
+|2026-12-31 【約80km】越後湯沢〜長岡に寝ないでゴールします！|2/2|[新しいサムネ](2026-12-31_01a2cac1/2_new.jpg)|歩行中に年越し まだ歩くぞ！||3.16|[YouTube](https://www.youtube.com/watch?v=N_2-jzEdvFE)|[記録](https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/53031626546)|
+|2026-12-31 【約80km】越後湯沢〜長岡に寝ないでゴールします！|1/2|[新しいサムネ](2026-12-31_01a2cac1/1_new.jpg)|夜道対策で完全装備 光りすぎだろ！||2.73|[YouTube](https://www.youtube.com/watch?v=1kQX8vL9_Ak)|[記録](https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/53031626546)|
 |2026-12-30 ホテルに着いた。明日は、地獄の暗黒ウォーキング！|1/1|[新しいサムネ](2026-12-30_01a2c62f/1_new.jpg)|会議の結論 俺が決める！||2.62|[YouTube](https://www.youtube.com/watch?v=hGZ3dJ6Xh4U)|[記録](https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/52821156401)|
 |2026-12-28 皆様に、大変ご迷惑おかけしました。|1/1|[新しいサムネ](2026-12-28_01a2bc4e/1_new.jpg)|来年開催へ熱弁 オフ会やるぞ！||3.15|[YouTube](https://www.youtube.com/watch?v=d1jP_Wf34Kc)|[記録](https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/52325989927)|
 |2026-12-09 【約40km】自宅～小樽駅前まで歩き切るまで終われません！|2/2|[今の赤いサムネ](2026-12-09_1112129a/2_red.jpg)| |伝わる言葉か、使えるコマが無い|7.08|[YouTube](https://www.youtube.com/watch?v=j3QIWe5n01I)|[記録](https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/52447783348)|
