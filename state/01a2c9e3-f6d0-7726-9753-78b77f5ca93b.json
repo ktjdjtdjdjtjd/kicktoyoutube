@@ -4,7 +4,10 @@
   "title": "暗黒ニートウォーキング 緊急参戦",
   "start_time": "2026-12-31 02:18:10",
   "duration_s": 82934.0,
-  "status": "dispatched",
+  "status": "needs-review",
   "retries": 4,
-  "dispatched_at": "2027-01-01T16:52:40.685478+00:00"
+  "dispatched_at": "2027-01-01T16:52:40.685478+00:00",
+  "failure_class": "process-failed",
+  "last_failed_at": "2027-01-01T20:34:51.293772+00:00",
+  "review_reason": "自動再試行5回失敗のため自動投入を停止。再開する場合は retries を0に戻し status を削除する"
 }
