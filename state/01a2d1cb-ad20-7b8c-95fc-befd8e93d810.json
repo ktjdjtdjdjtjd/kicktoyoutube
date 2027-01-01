@@ -4,7 +4,9 @@
   "title": "新年初リタイア　申し訳ないです",
   "start_time": "2027-01-01 15:08:36",
   "duration_s": 7134.0,
-  "status": "dispatched",
+  "status": "done",
   "retries": 0,
-  "dispatched_at": "2027-01-01T17:28:04.195836+00:00"
+  "dispatched_at": "2027-01-01T17:28:04.195836+00:00",
+  "updated_at": "2027-01-01T19:01:31.918904+00:00",
+  "yt_url": "https://www.youtube.com/watch?v=-p_jPve2ANg"
 }
