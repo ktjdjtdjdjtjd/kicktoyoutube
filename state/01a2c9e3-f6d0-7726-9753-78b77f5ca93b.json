@@ -5,6 +5,6 @@
   "start_time": "2026-12-31 02:18:10",
   "duration_s": 82934.0,
   "status": "dispatched",
-  "retries": 0,
-  "dispatched_at": "2027-01-01T01:43:39.494392+00:00"
+  "retries": 1,
+  "dispatched_at": "2027-01-01T05:31:37.494399+00:00"
 }
