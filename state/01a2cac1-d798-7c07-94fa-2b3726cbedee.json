@@ -4,7 +4,25 @@
   "title": "【約80km】越後湯沢〜長岡に寝ないでゴールします！",
   "start_time": "2026-12-31 06:20:31",
   "duration_s": 48557.0,
-  "status": "dispatched",
+  "status": "done",
   "retries": 0,
-  "dispatched_at": "2026-12-31T20:14:49.947349+00:00"
+  "dispatched_at": "2026-12-31T20:14:49.947349+00:00",
+  "updated_at": "2027-01-01T02:52:39.364027+00:00",
+  "yt_url": "https://www.youtube.com/watch?v=1kQX8vL9_Ak",
+  "parts": [
+    {
+      "id": "1kQX8vL9_Ak",
+      "url": "https://www.youtube.com/watch?v=1kQX8vL9_Ak",
+      "title": "【ジンギスカン】【約80km】越後湯沢〜長岡に寝ないでゴールします！【Kick配信 2026/12/31】（1/2）",
+      "start_s": 0.0,
+      "duration_s": 24281.403
+    },
+    {
+      "id": "N_2-jzEdvFE",
+      "url": "https://www.youtube.com/watch?v=N_2-jzEdvFE",
+      "title": "【ジンギスカン】【約80km】越後湯沢〜長岡に寝ないでゴールします！【Kick配信 2026/12/31】（2/2）",
+      "start_s": 24281.403,
+      "duration_s": 24275.128
+    }
+  ]
 }
