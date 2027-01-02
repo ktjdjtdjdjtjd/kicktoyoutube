@@ -4,6 +4,7 @@
 
 |日付|枠|使ったサムネ|言葉|赤に戻った理由|円|動画|実行記録|
 |--|--|--|--|--|--|--|--|
+|2027-01-01 無念のリタイア組です。全てを話します！|1/1|[新しいサムネ](2027-01-01_01a2d1c4/1_new.jpg)|配信で大爆笑 初笑いだ！||2.49|[YouTube](https://www.youtube.com/watch?v=3TT82eQ7We0)|[記録](https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/53209254055)|
 |2026-12-31 【約80km】越後湯沢〜長岡に寝ないでゴールします！|2/2|[新しいサムネ](2026-12-31_01a2cac1/2_new.jpg)|歩行中に年越し まだ歩くぞ！||3.16|[YouTube](https://www.youtube.com/watch?v=N_2-jzEdvFE)|[記録](https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/53031626546)|
 |2026-12-31 【約80km】越後湯沢〜長岡に寝ないでゴールします！|1/2|[新しいサムネ](2026-12-31_01a2cac1/1_new.jpg)|夜道対策で完全装備 光りすぎだろ！||2.73|[YouTube](https://www.youtube.com/watch?v=1kQX8vL9_Ak)|[記録](https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/53031626546)|
 |2026-12-30 ホテルに着いた。明日は、地獄の暗黒ウォーキング！|1/1|[新しいサムネ](2026-12-30_01a2c62f/1_new.jpg)|会議の結論 俺が決める！||2.62|[YouTube](https://www.youtube.com/watch?v=hGZ3dJ6Xh4U)|[記録](https://github.com/ktjdjtdjdjtjd/kicktoyoutube/actions/runs/52821156401)|
