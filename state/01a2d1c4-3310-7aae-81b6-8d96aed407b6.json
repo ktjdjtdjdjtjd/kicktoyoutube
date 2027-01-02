@@ -4,7 +4,9 @@
   "title": "無念のリタイア組です。全てを話します！",
   "start_time": "2027-01-01 15:00:26",
   "duration_s": 25490.0,
-  "status": "dispatched",
+  "status": "done",
   "retries": 0,
-  "dispatched_at": "2027-01-01T22:26:49.484520+00:00"
+  "dispatched_at": "2027-01-01T22:26:49.484520+00:00",
+  "updated_at": "2027-01-02T01:42:44.453722+00:00",
+  "yt_url": "https://www.youtube.com/watch?v=3TT82eQ7We0"
 }
